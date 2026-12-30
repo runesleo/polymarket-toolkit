@@ -66,6 +66,7 @@ Prefer `./bin/pm` from repo root (no install step). Or: `npm run pm -- profile �
 | `pm scan` | Top markets by 24h volume + spread |
 | `pm book <market-slug\|token-id>` | Live CLOB depth, spread and simulated buy or sell slippage |
 | `pm arb` | Rank NegRisk bundles and binary pairs by absolute deviation from $1 |
+| `pm ending` | Find contested markets closing within a time window |
 | `pm event [event-slug]` | Full YES probability ladder or multi-outcome event scan with bundle quotes |
 | `pm rewards [slug]` | Active LP reward pools, minimum shares, spread limits and pool per $1,000 of liquidity |
 | `pm updown` | Crypto updown event fields / resolution source |
@@ -81,6 +82,18 @@ Prefer `./bin/pm` from repo root (no install step). Or: `npm run pm -- profile �
 | `pm markets` | Quick Gamma market list |
 
 Audit-grade PnL (Python): `python3 skills/polymarket-pnl/compute_precise_pnl.py --address …`
+
+### `pm ending` — contested markets closing soon
+
+```bash
+./bin/pm ending
+./bin/pm ending --hours 24 --min-liquidity 10000 --min-prob 0.2 --max-prob 0.8 --sort volume --limit 10
+./bin/pm ending --limit 0 --json
+```
+
+By default, the scanner shows up to 20 active markets scheduled to close in the next 72 hours with at least $5,000 in liquidity. The inclusive 5%–95% band applies to the Yes price for Yes/No markets and the highest outcome price otherwise. A market closing exactly at the horizon qualifies.
+
+Gamma supplies up to 500 markets per scan, ordered by `soonest` (default), highest `liquidity`, or highest 24h `volume`. The sort can change the sample. Use `--limit 0` for summary counts or `--json` for structured output. Spreads are in basis points relative to the bid/ask midpoint. Scheduled end dates can change, and rows flag markets that have stopped accepting orders.
 
 ### `pm arb` — underround and overround scanner
 
@@ -247,7 +260,7 @@ Building your own order executor? Start from the opt-in [`executor/`](./executor
 
 ### v0.7 — MCP server for AI agents
 
-- **`mcp/`** — [Model Context Protocol](https://modelcontextprotocol.io) server exposing 16 read-only tools (`pm_profile`, `pm_activity`, `pm_brier`, `pm_mix`, `pm_markout`, `pm_pnl_check`, `pm_scan`, `pm_rewards`, `pm_event`, `pm_arb`, `pm_book`, `pm_updown`, `pm_leaderboard`, `pm_redeem_watchdog`, `pm_v2_check`, `pm_rate_limits`) — [docs/mcp.md](./docs/mcp.md)
+- **`mcp/`** — [Model Context Protocol](https://modelcontextprotocol.io) server exposing 17 read-only tools (`pm_profile`, `pm_activity`, `pm_brier`, `pm_mix`, `pm_markout`, `pm_pnl_check`, `pm_scan`, `pm_rewards`, `pm_event`, `pm_arb`, `pm_ending`, `pm_book`, `pm_updown`, `pm_leaderboard`, `pm_redeem_watchdog`, `pm_v2_check`, `pm_rate_limits`) — [docs/mcp.md](./docs/mcp.md)
 - The CLI is the contract: every tool shells out to `pm`, so the server is exactly as read-only as the CLI; inputs are allowlist-validated before reaching argv
 - Order placement is deliberately **not** exposed over MCP — the executor stays a separate, human-wired opt-in
 

@@ -42,9 +42,9 @@ Generic MCP client config:
 }
 ```
 
-## Tools (16, all read-only)
+## Tools (17, all read-only)
 
-`pm_rewards`, `pm_event`, `pm_arb` and `pm_book` are available from a source checkout of this repository and will ship in the next MCP package release. The pinned npm package `polymarket-toolkit-mcp@0.7.3` exposes the previous 12 tools.
+`pm_rewards`, `pm_event`, `pm_arb`, `pm_ending` and `pm_book` are available from a source checkout of this repository and will ship in the next MCP package release. The pinned npm package `polymarket-toolkit-mcp@0.7.3` exposes the previous 12 tools.
 
 | Tool | Args | Backing CLI |
 |---|---|---|
@@ -56,6 +56,7 @@ Generic MCP client config:
 | `pm_pnl_check` | 0x address | `pm pnl-check <x> --json` |
 | `pm_scan` | — | `pm scan` |
 | `pm_arb` | optional `limit`, `minEdgeBps`, `minLiquidity`, `type` | `pm arb --json` |
+| `pm_ending` | optional `hours`, `minLiquidity`, `minProb`, `maxProb`, `sort`, `limit` | `pm ending --json` |
 | `pm_book` | `target`, optional `outcome`, `side`, `amount` or `shares`, `levels` | `pm book <target> --json` |
 | `pm_event` | `slug` alone or optional `limit`, `min_volume`, `neg_risk_only`, `sort` | `pm event [event-slug] --json` |
 | `pm_rewards` | `slug` alone or optional `pages`, `limit`, `min_rate`, `max_min_size`, `sort` | `pm rewards [slug] --json` |
@@ -64,6 +65,8 @@ Generic MCP client config:
 | `pm_redeem_watchdog` | 0x address | `pm redeem <x>` |
 | `pm_v2_check` | — | `pm v2-check` |
 | `pm_rate_limits` | — | `pm limits` (offline) |
+
+`pm_ending` samples up to 500 active markets closing in the next `hours` (default 72, positive up to 8760) with at least `minLiquidity` USD (default 5000). The inclusive `minProb`–`maxProb` band (default 0.05–0.95) applies to Yes for Yes/No markets and the leading outcome otherwise. Choose `sort` from `soonest` (default), `liquidity` or `volume` (24h). The default `limit` is 20 (0–100, 0 for counts only).
 
 `pm_arb` defaults to `type: "all"` and samples up to 100 events and 200 markets by 24h volume, counting nested binary markets once. Select `negrisk` for events alone or `binary` for standalone markets alone. Defaults are `minEdgeBps` 50 (absolute), `minLiquidity` 1000 USD and `limit` 20 (0–100, 0 for counts only). Negative bps mean underround and positive bps mean overround, including on bids. Gross deviations exclude fees, gas, merge/split mechanics and depth beyond the best quotes. Check `acceptingOrders` and verify depth with `pm_book`.
 

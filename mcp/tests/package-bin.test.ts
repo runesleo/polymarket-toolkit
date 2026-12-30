@@ -86,9 +86,13 @@ test("the built and packed MCP bin is executable and has a Node shebang", async 
         tools.map((tool) => tool.name).sort(),
         PM_TOOLS.map((tool) => tool.name).sort(),
       );
-      assert.equal(tools.length, 16);
+      assert.equal(tools.length, 17);
       assert.ok(tools.some((tool) => tool.name === "pm_rewards"));
       assert.ok(tools.some((tool) => tool.name === "pm_event"));
+      const ending = tools.find((tool) => tool.name === "pm_ending");
+      assert.ok(ending);
+      assert.deepEqual(Object.keys(ending.inputSchema.properties ?? {}).sort(),
+        ["hours", "limit", "maxProb", "minLiquidity", "minProb", "sort"]);
       const arb = tools.find((tool) => tool.name === "pm_arb");
       assert.ok(arb);
       assert.deepEqual(Object.keys(arb.inputSchema.properties ?? {}).sort(), ["limit", "minEdgeBps", "minLiquidity", "type"]);
