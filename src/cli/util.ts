@@ -37,6 +37,9 @@ Usage:
     [--limit N] [--min-edge-bps N] [--min-liquidity N]
   pm ending [--hours 72] [--min-liquidity 5000] [--json]   Scan contested markets closing soon
     [--min-prob 0.05] [--max-prob 0.95] [--sort soonest|liquidity|volume] [--limit 20]
+  pm movers [--window 1h|1d|1w|1m] [--json]   Rank markets by absolute price change
+    [--min-liquidity 5000] [--min-volume 1000] [--min-change-pct 5]
+    [--direction all|up|down] [--exclude-settled] [--limit 20]
   pm book <market-slug|token-id> [--outcome <name|index>] [--side buy|sell]
     [--amount <usdc> | --shares <n>] [--levels <n>] [--json]   Orderbook depth and slippage
   pm rewards [slug] [--pages N|all] [--json]   LP reward pools + qualifying size and spread

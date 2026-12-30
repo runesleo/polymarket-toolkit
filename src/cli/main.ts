@@ -1,5 +1,6 @@
 import { runArb } from "./commands/arb.ts";
 import { runEnding } from "./commands/ending.ts";
+import { runMovers } from "./commands/movers.ts";
 import { runBook } from "./commands/book.ts";
 import { runEvent } from "./commands/event.ts";
 import { runActivity } from "./commands/activity.ts";
@@ -61,6 +62,9 @@ async function main(): Promise<void> {
       break;
     case "ending":
       await runEnding(rest);
+      break;
+    case "movers":
+      await runMovers(rest);
       break;
     case "book":
       await runBook(rest);

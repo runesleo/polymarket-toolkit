@@ -66,6 +66,7 @@ Prefer `./bin/pm` from repo root (no install step). Or: `npm run pm -- profile �
 | `pm scan` | Top markets by 24h volume + spread |
 | `pm book <market-slug\|token-id>` | Live CLOB depth, spread and simulated buy or sell slippage |
 | `pm arb` | Rank NegRisk bundles and binary pairs by absolute deviation from $1 |
+| `pm movers` | Rank live markets by the first outcome’s absolute price change |
 | `pm ending` | Find contested markets closing within a time window |
 | `pm event [event-slug]` | Full YES probability ladder or multi-outcome event scan with bundle quotes |
 | `pm rewards [slug]` | Active LP reward pools, minimum shares, spread limits and pool per $1,000 of liquidity |
@@ -82,6 +83,18 @@ Prefer `./bin/pm` from repo root (no install step). Or: `npm run pm -- profile �
 | `pm markets` | Quick Gamma market list |
 
 Audit-grade PnL (Python): `python3 skills/polymarket-pnl/compute_precise_pnl.py --address …`
+
+### `pm movers` — live market movers and momentum scanner
+
+```bash
+./bin/pm movers
+./bin/pm movers --window 1h --direction down --min-change-pct 2.5 --exclude-settled
+./bin/pm movers --window 1w --min-liquidity 10000 --min-volume 5000 --limit 0 --json
+```
+
+By default, the scanner shows the 20 largest absolute moves of at least 5 percentage points over one day among sampled markets with at least $5,000 in liquidity and $1,000 in 24h volume. Choose `--window 1h|1d|1w|1m` (hour, day, week or month) and `--direction all|up|down`. Direction follows the first listed outcome, even when it is No. A move from 30% to 35% is +5pp.
+
+Use `--exclude-settled` to omit first outcome prices at or below 1% or at or above 99%. This price filter does not verify settlement. The scanner requests one Gamma page of 500 active markets by descending 24h volume and warns when the sample may be truncated. Use `--limit 0` for summary counts or `--json` for structured output.
 
 ### `pm ending` — contested markets closing soon
 
@@ -260,7 +273,7 @@ Building your own order executor? Start from the opt-in [`executor/`](./executor
 
 ### v0.7 — MCP server for AI agents
 
-- **`mcp/`** — [Model Context Protocol](https://modelcontextprotocol.io) server exposing 17 read-only tools (`pm_profile`, `pm_activity`, `pm_brier`, `pm_mix`, `pm_markout`, `pm_pnl_check`, `pm_scan`, `pm_rewards`, `pm_event`, `pm_arb`, `pm_ending`, `pm_book`, `pm_updown`, `pm_leaderboard`, `pm_redeem_watchdog`, `pm_v2_check`, `pm_rate_limits`) — [docs/mcp.md](./docs/mcp.md)
+- **`mcp/`** — [Model Context Protocol](https://modelcontextprotocol.io) server exposing 18 read-only tools (`pm_profile`, `pm_activity`, `pm_brier`, `pm_mix`, `pm_markout`, `pm_pnl_check`, `pm_scan`, `pm_rewards`, `pm_event`, `pm_arb`, `pm_ending`, `pm_movers`, `pm_book`, `pm_updown`, `pm_leaderboard`, `pm_redeem_watchdog`, `pm_v2_check`, `pm_rate_limits`) — [docs/mcp.md](./docs/mcp.md)
 - The CLI is the contract: every tool shells out to `pm`, so the server is exactly as read-only as the CLI; inputs are allowlist-validated before reaching argv
 - Order placement is deliberately **not** exposed over MCP — the executor stays a separate, human-wired opt-in
 

@@ -5,11 +5,15 @@ export function isRecord(value: unknown): value is GammaRecord {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-export function amount(value: unknown, max = Infinity): number | null {
+export function finiteDecimal(value: unknown): number | null {
   if (typeof value === "string" && /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim()))
     value = Number(value);
-  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= max
-    ? value : null;
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+export function amount(value: unknown, max = Infinity): number | null {
+  const n = finiteDecimal(value);
+  return n != null && n >= 0 && n <= max ? n : null;
 }
 
 export function parseArray(value: unknown): unknown[] | null {
@@ -34,6 +38,29 @@ export const text = (value: unknown) => typeof value === "string" ? value.trim()
 export const round = (n: number) => Number(n.toPrecision(15));
 
 export const basisPoints = (delta: number) => Math.round(Number((delta * 10000).toFixed(6)));
+
+export function outcomePrices(market: GammaRecord) {
+  const labels = parseArray(market.outcomes)?.map(text);
+  const prices = parseArray(market.outcomePrices)?.map(p => amount(p, 1));
+  if (!labels || labels.length < 2 || labels.some(label => !label) || prices?.length !== labels.length ||
+      !prices.every(p => p != null)) return null;
+  const names = labels.map(label => label.toLowerCase());
+  if (new Set(names).size !== names.length) return null;
+  const binary = names.length === 2 && names.includes("yes") && names.includes("no");
+  return {
+    labels, prices,
+    yesPrice: binary ? prices[names.indexOf("yes")] : null,
+    noPrice: binary ? prices[names.indexOf("no")] : null,
+  };
+}
+
+export function spreadBps(market: GammaRecord) {
+  const bid = amount(market.bestBid, 1);
+  const ask = amount(market.bestAsk, 1);
+  if (bid == null || ask == null || ask <= bid) return null;
+  const mid = (bid + ask) / 2;
+  return mid > 0 ? basisPoints((ask - bid) / mid) : null;
+}
 
 export function stats(row: GammaRecord) {
   return {
