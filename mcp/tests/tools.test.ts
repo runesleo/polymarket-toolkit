@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { z } from "zod";
 
+import { parseBookArgs } from "../../src/cli/commands/book.ts";
 import { parseEventArgs } from "../../src/cli/commands/event.ts";
 import { parseRewardArgs } from "../../src/cli/commands/rewards.ts";
 import { PM_TOOLS } from "../src/tools.ts";
@@ -75,6 +76,7 @@ describe("tool argv building", () => {
       "scan",
       "rewards",
       "event",
+      "book",
       "updown",
       "lb",
       "redeem",
@@ -82,10 +84,57 @@ describe("tool argv building", () => {
       "limits",
     ]);
     for (const tool of PM_TOOLS) {
-      const argv = tool.buildArgv({ input: "x0", address: "0xabc", slug: "s1" });
+      const argv = tool.buildArgv({ input: "x0", address: "0xabc", slug: "s1", target: "s1" });
       assert.ok(allowed.has(argv[0]), `${tool.name} maps to unexpected command ${argv[0]}`);
       assert.ok(!argv.includes("--save"), `${tool.name} must not write snapshots`);
     }
+  });
+});
+
+describe("pm_book", () => {
+  const tool = byName.pm_book;
+  const schema = z.object(tool.schema);
+  const argv = (args: Record<string, unknown>) => tool.buildArgv(schema.parse(args));
+
+  it("preserves defaults, long token ids and zero displayed levels", () => {
+    const target = "123456789012345678901234567890";
+    assert.deepEqual(argv({ target }), ["book", target, "--json"]);
+    assert.deepEqual(argv({ target: "race-1", outcome: "No", side: "sell", shares: 2.5, levels: 0 }),
+      ["book", "race-1", "--outcome", "No", "--side", "sell", "--shares", "2.5", "--levels", "0", "--json"]);
+    const args = argv({ target: "race", outcome: "1", amount: 1e-7, levels: 50 });
+    assert.deepEqual(args, ["book", "race", "--outcome", "1", "--amount", "0.0000001", "--levels", "50", "--json"]);
+    const parsed = parseBookArgs(args.slice(1));
+    assert.deepEqual([parsed.amount, parsed.levels, parsed.json], [1e-7, 50, true]);
+  });
+
+  it("passes realistic outcome labels as a single CLI argument", () => {
+    for (const outcome of ["Donald Trump", "Team A / Draw", "O'Brien + Café 50%", "Yes", "0", "x".repeat(128)]) {
+      const args = argv({ target: "race", outcome });
+      assert.deepEqual(args, ["book", "race", "--outcome", outcome, "--json"]);
+      assert.equal(parseBookArgs(args.slice(1)).outcome, outcome);
+    }
+    for (const outcome of ["   ", "--amount", " -x", "a\nb", "a\r", "\tYes", "a\0b", "\u0085", "a\u2028b", "x".repeat(129)])
+      assert.equal(schema.safeParse({ target: "race", outcome }).success, false);
+  });
+
+  it("rejects token outcomes and standalone sides before spawning the CLI", () => {
+    assert.throws(() => argv({ target: "12345678901234567890", outcome: "0" }), /outcome requires a market slug/);
+    for (const side of ["buy", "sell"])
+      assert.throws(() => argv({ target: "race", side }), /side requires amount or shares/);
+  });
+
+  it("rejects unsafe inputs and conflicting sizes before invoking the CLI", async () => {
+    assert.equal(schema.safeParse({}).success, false);
+    for (const [key, values] of Object.entries({
+      target: ["", "--json", "a;b"], outcome: ["", "--side", "a;b"], side: ["bid"],
+      amount: [0, -1, Infinity], shares: [-1, 0, NaN], levels: [-1, 1.2, 51],
+    })) {
+      for (const value of values)
+        assert.equal(schema.safeParse({ target: "race", [key]: value }).success, false, `${key}=${value}`);
+    }
+    const result = await handleToolCall(tool, { target: "race", shares: 1, amount: 1 });
+    assert.equal(result.isError, true);
+    assert.match(result.content[0].text, /invalid arguments.*mutually exclusive/);
   });
 });
 

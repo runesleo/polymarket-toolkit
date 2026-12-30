@@ -30,6 +30,13 @@ export interface PmTool {
   buildArgv(args: Record<string, unknown>): string[];
 }
 
+function cliValue(value: unknown) {
+  // CLI numeric filters accept decimal literals only.
+  return typeof value === "number" && String(value).includes("e")
+    ? value.toLocaleString("en-US", { useGrouping: false, maximumSignificantDigits: 17 })
+    : String(value);
+}
+
 function scanArgv(command: string, args: Record<string, unknown>, keys: string[]) {
   const argv = [command];
   if (args.slug !== undefined) argv.push(String(args.slug));
@@ -42,11 +49,7 @@ function scanArgv(command: string, args: Record<string, unknown>, keys: string[]
       if (value) argv.push(flag);
       continue;
     }
-    // CLI numeric filters accept decimal literals only.
-    const arg = typeof value === "number" && String(value).includes("e")
-      ? value.toLocaleString("en-US", { useGrouping: false, maximumSignificantDigits: 17 })
-      : String(value);
-    argv.push(flag, arg);
+    argv.push(flag, cliValue(value));
   }
   return [...argv, "--json"];
 }
@@ -153,6 +156,35 @@ export const PM_TOOLS: PmTool[] = [
       sort: z.enum(["volume", "overround", "outcomes"]).optional(),
     },
     buildArgv: (a) => scanArgv("event", a, ["limit", "min_volume", "neg_risk_only", "sort"]),
+  },
+  {
+    name: "pm_book",
+    description:
+      "Read-only live CLOB orderbook for a Polymarket market slug or outcome token ID. Shows spread and ±1%/±2%/±5% depth around mid for uncrossed, two-sided books. Optionally simulate buy or sell VWAP and slippage in USDC or shares. Excludes fees and gas.",
+    schema: {
+      target: safeString("market slug or token id"),
+      outcome: z.string().max(128)
+        .refine(v => !!v.trim() && !v.trimStart().startsWith("-") && !/[\p{Cc}\p{Zl}\p{Zp};]/u.test(v),
+          { message: "Invalid outcome label or index" })
+        .optional().describe("Market slug only. Outcome label or zero-based index (default 0)"),
+      side: z.enum(["buy", "sell"]).optional().describe("Simulation side (default buy)"),
+      amount: z.number().positive().optional().describe("USDC to spend or target proceeds, exclusive with shares"),
+      shares: z.number().positive().optional().describe("Outcome shares, exclusive with amount"),
+      levels: z.number().int().min(0).max(50).optional().describe("Displayed levels per side (default 5)"),
+    },
+    buildArgv: (a) => {
+      if (a.amount !== undefined && a.shares !== undefined)
+        throw new ToolArgumentError("amount and shares are mutually exclusive");
+      if (a.outcome !== undefined && /^\d+$/.test(String(a.target)))
+        throw new ToolArgumentError("outcome requires a market slug");
+      if (a.side !== undefined && a.amount === undefined && a.shares === undefined)
+        throw new ToolArgumentError("side requires amount or shares");
+      const argv = ["book", String(a.target)];
+      for (const key of ["outcome", "side", "amount", "shares", "levels"]) {
+        if (a[key] !== undefined) argv.push("--" + key, cliValue(a[key]));
+      }
+      return [...argv, "--json"];
+    },
   },
   {
     name: "pm_updown",

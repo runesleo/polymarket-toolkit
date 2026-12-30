@@ -49,9 +49,10 @@ test("canonical identity is explicit and generated JSON preserves it", () => {
 test("MCP catalogue and all package manifests stay aligned", () => {
   const declared = identity.capabilities.mcp.tools;
   const implemented = sourceToolNames();
-  assert.equal(declared.length, 14);
+  assert.equal(declared.length, 15);
   assert.ok(declared.includes("pm_rewards"));
   assert.ok(declared.includes("pm_event"));
+  assert.ok(declared.includes("pm_book"));
   assert.deepEqual([...declared].sort(), [...implemented].sort());
   assert.equal(new Set(implemented).size, implemented.length);
   assert.equal(identity.capabilities.mcp.package_version, mcpPackage.version);
@@ -66,9 +67,9 @@ test("MCP catalogue and all package manifests stay aligned", () => {
 });
 
 test("human and machine docs expose every implemented tool without trading overclaim", () => {
-  assert.match(readme, /14 read-only tools/);
-  assert.match(mcpReadme, /Tools \(14, all read-only\)/);
-  assert.match(mcpDocs, /Tools \(14, all read-only\)/);
+  assert.match(readme, /15 read-only tools/);
+  assert.match(mcpReadme, /Tools \(15, all read-only\)/);
+  assert.match(mcpDocs, /Tools \(15, all read-only\)/);
   for (const tool of identity.capabilities.mcp.tools) {
     assert.match(readme, new RegExp(`\`${tool}\``));
     assert.match(llms, new RegExp(`\\\`${tool}\\\``));
