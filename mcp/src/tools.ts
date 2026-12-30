@@ -170,6 +170,24 @@ export const PM_TOOLS: PmTool[] = [
     buildArgv: (a) => scanArgv("arb", a, ["limit", "minEdgeBps", "minLiquidity", "type"]),
   },
   {
+    name: "pm_ending",
+    description:
+      "Scan up to 500 contested markets closing soon. Filter by Yes price for Yes/No markets or leading price otherwise. Includes time to close, spread, liquidity and 24h volume.",
+    schema: {
+      hours: z.number().positive().max(8760).optional().describe("Hours until close (default 72)"),
+      minLiquidity: z.number().min(0).optional().describe("Minimum liquidity in USD (default 5000)"),
+      minProb: z.number().min(0).max(1).optional().describe("Inclusive minimum probability (default 0.05)"),
+      maxProb: z.number().min(0).max(1).optional().describe("Inclusive maximum probability (default 0.95)"),
+      sort: z.enum(["soonest", "liquidity", "volume"]).optional().describe("Ranking (default soonest)"),
+      limit: z.number().int().min(0).max(100).optional().describe("Rows (default 20, 0 for summary only)"),
+    },
+    buildArgv: (a) => {
+      if (Number(a.minProb ?? 0.05) > Number(a.maxProb ?? 0.95))
+        throw new ToolArgumentError("minProb cannot exceed maxProb");
+      return scanArgv("ending", a, ["hours", "minLiquidity", "minProb", "maxProb", "sort", "limit"]);
+    },
+  },
+  {
     name: "pm_book",
     description:
       "Read-only live CLOB orderbook for a Polymarket market slug or outcome token ID. Shows spread and ±1%/±2%/±5% depth around mid for uncrossed, two-sided books. Optionally simulate buy or sell VWAP and slippage in USDC or shares. Excludes fees and gas.",

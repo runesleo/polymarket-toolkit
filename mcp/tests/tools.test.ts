@@ -7,9 +7,10 @@ import { z } from "zod";
 
 import { parseArbArgs } from "../../src/cli/commands/arb.ts";
 import { parseBookArgs } from "../../src/cli/commands/book.ts";
+import { parseEndingArgs } from "../../src/cli/commands/ending.ts";
 import { parseEventArgs } from "../../src/cli/commands/event.ts";
 import { parseRewardArgs } from "../../src/cli/commands/rewards.ts";
-import { PM_TOOLS } from "../src/tools.ts";
+import { PM_TOOLS, ToolArgumentError } from "../src/tools.ts";
 import { runPmCli } from "../src/runner.ts";
 import { handleToolCall } from "../src/handler.ts";
 
@@ -81,6 +82,7 @@ describe("tool argv building", () => {
       "rewards",
       "event",
       "arb",
+      "ending",
       "book",
       "updown",
       "lb",
@@ -96,9 +98,7 @@ describe("tool argv building", () => {
   });
 });
 
-describe("pm_arb", () => {
-  const tool = byName.pm_arb;
-
+describe("scanner SDK validation", () => {
   it("rejects unknown keys during SDK validation before the handler runs", async () => {
     const client = new Client({ name: "validation-test", version: "1" });
     const transport = new StdioClientTransport({
@@ -110,10 +110,17 @@ describe("pm_arb", () => {
       const result = await client.callTool({ name: "pm_arb", arguments: { min_edge_bps: 50 } });
       assert.equal(result.isError, true);
       assert.match(JSON.stringify(result.content), /Input validation error.*min_edge_bps/);
+      const ending = await client.callTool({ name: "pm_ending", arguments: { min_prob: 0.1 } });
+      assert.equal(ending.isError, true);
+      assert.match(JSON.stringify(ending.content), /Input validation error.*min_prob/);
     } finally {
       await client.close();
     }
   });
+});
+
+describe("pm_arb", () => {
+  const tool = byName.pm_arb;
   const schema = z.object(tool.schema).strict();
   const argv = (args: Record<string, unknown>) => tool.buildArgv(schema.parse(args));
 
@@ -131,6 +138,50 @@ describe("pm_arb", () => {
     for (const [key, values] of Object.entries({
       limit: [-1, 0.5, 101, "1"], minEdgeBps: [-1, Infinity, NaN, "0"],
       minLiquidity: [-0.1, Infinity, NaN, null], type: ["event", "--save"], slug: ["extra"],
+    })) {
+      for (const value of values) {
+        const args = { [key]: value };
+        assert.equal(schema.safeParse(args).success, false);
+        assert.equal((await handleToolCall(tool, args)).isError, true);
+      }
+    }
+  });
+});
+
+describe("pm_ending", () => {
+  const tool = byName.pm_ending;
+  const schema = z.object(tool.schema).strict();
+  const argv = (args: Record<string, unknown>) => tool.buildArgv(schema.parse(args));
+
+  it("preserves CLI defaults and round-trips zeros and decimals", () => {
+    assert.deepEqual(argv({}), ["ending", "--json"]);
+    assert.deepEqual(parseEndingArgs(argv({}).slice(1)), {
+      hours: 72, minLiquidity: 5000, minProb: 0.05, maxProb: 0.95, sort: "soonest", limit: 20, json: true,
+    });
+    const zero = { hours: 8760, minLiquidity: 0, minProb: 0, maxProb: 0, sort: "soonest", limit: 0 };
+    assert.deepEqual(argv(zero), ["ending", "--hours", "8760", "--min-liquidity", "0", "--min-prob", "0",
+      "--max-prob", "0", "--sort", "soonest", "--limit", "0", "--json"]);
+    assert.deepEqual(parseEndingArgs(argv(zero).slice(1)), { ...zero, json: true });
+    for (const sort of ["liquidity", "volume"]) {
+      const filters = { hours: 0.25, minLiquidity: 12.5, minProb: 1e-7, maxProb: 1, sort, limit: 100 };
+      assert.deepEqual(parseEndingArgs(argv(filters).slice(1)), { ...filters, json: true });
+    }
+  });
+
+  it("rejects inverted bands including implicit bounds", async () => {
+    for (const args of [{ minProb: 0.6, maxProb: 0.5 }, { minProb: 0.96 }, { maxProb: 0.04 }]) {
+      assert.throws(() => argv(args), ToolArgumentError);
+      const result = await handleToolCall(tool, args);
+      assert.equal(result.isError, true);
+      assert.match(result.content[0].text, /invalid arguments.*minProb.*maxProb/);
+    }
+  });
+
+  it("rejects invalid filters and unknown keys before calling the CLI", async () => {
+    for (const [key, values] of Object.entries({
+      hours: [0, -1, 8760.01, 8761, 1e9, "1", NaN], minLiquidity: [-1, Infinity, null],
+      minProb: [-0.1, 1.01, "0"], maxProb: [-1, 2, null], sort: ["date", "--save"],
+      limit: [-1, 0.5, 101, "1"], slug: ["extra"], min_prob: [0.5],
     })) {
       for (const value of values) {
         const args = { [key]: value };

@@ -35,6 +35,8 @@ Usage:
     Scan only: [--limit N] [--min-volume N] [--neg-risk-only] [--sort volume|overround|outcomes]
   pm arb [--type all|negrisk|binary] [--json]   Scan implied sums for underround and overround
     [--limit N] [--min-edge-bps N] [--min-liquidity N]
+  pm ending [--hours 72] [--min-liquidity 5000] [--json]   Scan contested markets closing soon
+    [--min-prob 0.05] [--max-prob 0.95] [--sort soonest|liquidity|volume] [--limit 20]
   pm book <market-slug|token-id> [--outcome <name|index>] [--side buy|sell]
     [--amount <usdc> | --shares <n>] [--levels <n>] [--json]   Orderbook depth and slippage
   pm rewards [slug] [--pages N|all] [--json]   LP reward pools + qualifying size and spread
