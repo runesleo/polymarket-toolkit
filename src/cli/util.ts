@@ -25,6 +25,8 @@ Usage:
   pm profile <address|username> [--json]   Address snapshot (PnL, positions, Brier)
   pm activity <address> [--type TRADE]     Activity pagination + cap warnings
   pm scan [--limit N] [--min-volume N]     Market scanner (24h volume · spread)
+  pm event [event-slug] [--json]           YES ladder or multi-outcome event scan
+    Scan only: [--limit N] [--min-volume N] [--neg-risk-only] [--sort volume|overround|outcomes]
   pm rewards [slug] [--pages N|all] [--json]   LP reward pools + qualifying size and spread
     [--limit N] [--min-rate N] [--max-min-size N] [--sort rate|pool-per-liquidity]
   pm updown <event-slug> [--json]          Crypto updown Gamma fields / resolution
