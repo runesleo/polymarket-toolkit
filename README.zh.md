@@ -65,6 +65,7 @@ git clone https://github.com/runesleo/polymarket-toolkit.git && cd polymarket-to
 | `pm profile` | LB PnL + 持仓样本 + Brier 提示 |
 | `pm activity` | Activity 分页（v2 游标）+ 未读完警告 |
 | `pm scan` | 按 24h 成交量 + spread 扫市场 |
+| `pm rewards [slug]` | 只读扫描 Gamma 当前有效的 LP 每日奖励池、最低挂单份额和单笔挂单距中点的最大允许偏差（美分）。每千美元流动性对应的奖励池仅供判断竞争程度，不能推算年化收益或个人回报。 |
 | `pm updown` | Crypto updown 事件字段 / resolution 来源 |
 | `pm v2-check` | V2 CTF split/merge 清单 + activity 样本 |
 | `pm lb` | 排行榜快照 + 日环比 diff |
@@ -73,6 +74,10 @@ git clone https://github.com/runesleo/polymarket-toolkit.git && cd polymarket-to
 | `pm brier` | 已结算持仓的 Brier 分数（样本） |
 | `pm redeem` | 只读 redeem watchdog JSON |
 | `pm markets` | Gamma 市场快扫 |
+
+`pm rewards` 不指定 slug 时，按 **24 小时成交量从高到低**读取 Gamma 市场，采用游标分页（keyset），每页最多 100 个市场。默认最多扫描 10 页，可用 `--pages N` 调整，或用 `--pages all` 扫至没有下一页游标（安全上限为 2,000 页）。若达到页数上限时仍有下一页、游标重复或后续请求失败，命令会保留结果并说明扫描未完成的原因。扫描完成表示已遍历整个游标链，但扫描期间实时成交量的变化可能使市场跨页移动，因此无法保证结果是同一时刻的快照。
+
+**排名和总额仅涵盖已扫描的市场。** 部分扫描得到的是按成交量选取的样本。总额按去重后的市场计算，不受展示筛选条件影响。默认按每日奖励池显示前 20 名，`--limit 0` 仅显示摘要。JSON 中的 `matchedCount` 是筛选后、限制行数前的市场数。买卖价差按最佳卖价减去最佳买价计算，仅当两者均为有限数值且满足 `0 ≤ 买价 ≤ 卖价 ≤ 1` 时显示，不能直接与单笔挂单距中点的允许偏差比较。命令行会标记暂不接受订单（`acceptingOrders: false`）的市场。
 
 审计级 PnL（Python）：`python3 skills/polymarket-pnl/compute_precise_pnl.py --address …`
 

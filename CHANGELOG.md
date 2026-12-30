@@ -14,6 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- `pm rewards [slug]` scans active Gamma LP reward pools with qualifying thresholds, pool per $1,000 of displayed liquidity, JSON output and incomplete-scan warnings.
+
 - Glama metadata and a root Docker entrypoint pinned to the official `polymarket-toolkit-mcp@0.7.3` package.
 - Regression coverage for the Docker package selection, maintainer metadata, official npm registry, and packed executable mode.
 

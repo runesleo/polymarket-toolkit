@@ -64,6 +64,7 @@ Prefer `./bin/pm` from repo root (no install step). Or: `npm run pm -- profile �
 | `pm profile` | LB PnL + open positions sample + Brier hint |
 | `pm activity` | Activity pagination (v2 cursor) + incomplete-scan warnings |
 | `pm scan` | Top markets by 24h volume + spread |
+| `pm rewards [slug]` | Active LP reward pools, minimum shares, spread limits and pool per $1,000 of liquidity |
 | `pm updown` | Crypto updown event fields / resolution source |
 | `pm v2-check` | V2 CTF split/merge checklist + activity sample |
 | `pm lb` | Leaderboard snapshot + day-over-day diff |
@@ -77,6 +78,22 @@ Prefer `./bin/pm` from repo root (no install step). Or: `npm run pm -- profile �
 | `pm markets` | Quick Gamma market list |
 
 Audit-grade PnL (Python): `python3 skills/polymarket-pnl/compute_precise_pnl.py --address …`
+
+### `pm rewards` — liquidity reward pools
+
+```bash
+./bin/pm rewards --pages 10 --limit 20 --min-rate 10 --max-min-size 100
+./bin/pm rewards --pages all --sort pool-per-liquidity --json
+./bin/pm rewards <slug>
+```
+
+Without a slug, Gamma keyset pagination reads up to 100 markets per page in **descending 24h volume** order. The default budget is 10 pages. Use `--pages N` for a larger budget or `--pages all` to follow cursors until exhaustion (safety cap of 2,000 pages). A missing next cursor ends the scan even on a full page. If a cursor repeats, the budget runs out with a cursor remaining, or a later request fails, the command keeps the results and reports why the scan is incomplete. A completed scan means the cursor chain was exhausted, but live volume changes can move markets across page boundaries during traversal, so a point-in-time snapshot is not guaranteed.
+
+**Rankings and totals cover only scanned markets.** A partial scan is a volume-selected sample. Totals include all unique scanned markets before display filters. By default the command shows the top 20 by daily pool (`--sort rate`). Use `--limit 0` for a summary only. JSON reports the order, page budget, pagination method and `matchedCount` after filtering and before the row limit.
+
+Only positive reward rates active on the UTC date count. Minimum size is in shares. The reward limit is the maximum distance in cents of an individual order from the midpoint. The bid–ask spread is best ask minus best bid and is unavailable unless both quotes are finite and satisfy `0 ≤ bid ≤ ask ≤ 1`. Neither field establishes eligibility. Rows with `acceptingOrders: false` are flagged in the CLI.
+
+`poolPer1kLiquidity` divides the daily USD pool by displayed liquidity and multiplies by 1,000. It is a rough crowding proxy. APY and individual payouts cannot be inferred from this snapshot because scoring depends on competing makers’ qualifying orders.
 
 ### `pm fees` — why your number never matches the profile
 
@@ -518,7 +535,7 @@ Also: [fee-inclusive-pnl.md](./docs/fee-inclusive-pnl.md) · full index: [toolbo
 - [x] Market Scanner Lite — `pm scan` (24h volume + spread)
 - [x] Crypto updown fields — `pm updown` + docs/crypto-updown-price-source.md
 - [ ] Market Liquidity Gauge — Depth / maker concentration (deeper)
-- [ ] LP Reward Scanner — Incentive programs / APY estimate
+- [x] LP Reward Scanner — `pm rewards` reports daily pools and pool per $1,000 of displayed liquidity. It does not estimate APY.
 
 **Platform / V2**
 - [x] V2 CTF split/merge FAQ + `pm v2-check` (read-only)
