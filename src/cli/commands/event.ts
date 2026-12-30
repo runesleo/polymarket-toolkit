@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 import { scanEvents, type EventDeps, type EventOptions } from "../../events.ts";
-import { printJson } from "../util.ts";
+import { money, percent, printJson, sum } from "../util.ts";
 
 export function parseEventArgs(args: string[]): EventOptions & { json: boolean } {
   for (const [i, arg] of args.entries()) {
@@ -37,12 +37,6 @@ export function parseEventArgs(args: string[]): EventOptions & { json: boolean }
     limit: limit === undefined ? undefined : Number(limit),
     minVolume24hr: volume === undefined ? undefined : Number(volume),
   };
-}
-
-const money = (n: number | null) => n == null ? "—" : "$" + n.toLocaleString("en-US", { maximumFractionDigits: 2 });
-const percent = (n: number | null) => n == null ? "—" : (100 * n).toFixed(2) + "%";
-function sum(value: number | null, bps: number | null) {
-  return value == null || bps == null ? "—" : `${value.toFixed(4)} (${bps > 0 ? "+" : ""}${bps} bps)`;
 }
 
 export async function runEvent(argv: string[], deps: EventDeps = {}) {

@@ -65,6 +65,7 @@ Prefer `./bin/pm` from repo root (no install step). Or: `npm run pm -- profile �
 | `pm activity` | Activity pagination (v2 cursor) + incomplete-scan warnings |
 | `pm scan` | Top markets by 24h volume + spread |
 | `pm book <market-slug\|token-id>` | Live CLOB depth, spread and simulated buy or sell slippage |
+| `pm arb` | Rank NegRisk bundles and binary pairs by absolute deviation from $1 |
 | `pm event [event-slug]` | Full YES probability ladder or multi-outcome event scan with bundle quotes |
 | `pm rewards [slug]` | Active LP reward pools, minimum shares, spread limits and pool per $1,000 of liquidity |
 | `pm updown` | Crypto updown event fields / resolution source |
@@ -80,6 +81,20 @@ Prefer `./bin/pm` from repo root (no install step). Or: `npm run pm -- profile �
 | `pm markets` | Quick Gamma market list |
 
 Audit-grade PnL (Python): `python3 skills/polymarket-pnl/compute_precise_pnl.py --address …`
+
+### `pm arb` — underround and overround scanner
+
+```bash
+./bin/pm arb
+./bin/pm arb --type negrisk --min-edge-bps 25 --min-liquidity 5000 --limit 10
+./bin/pm arb --type binary --limit 0 --json
+```
+
+The default `all` scan samples up to 100 active Gamma events and 200 active markets by 24h volume. It also checks binary markets inside events and removes duplicates by slug or ID. Use `negrisk` for events alone or `binary` for the standalone market sample alone. Only NegRisk events with at least two active outcomes and complete YES prices qualify for bundle analysis. Other events can have overlapping outcomes.
+
+By default, the scan shows the 20 largest absolute deviations of at least 50 bps with at least $1,000 liquidity. Set `--limit 0` for counts only. Every signed value, including bid bps, measures the sum minus $1. For example, a sum of $0.99 is −100 bps (underround) and $1.01 is +100 bps (overround). Binary rows retain both outcome labels and flag markets that have stopped accepting orders.
+
+These gross deviations exclude trading fees, gas, merge/split mechanics and depth beyond the best quotes. Check executable depth with `pm book` for each leg.
 
 ### `pm event` — probability ladders and bundle spreads
 
@@ -232,7 +247,7 @@ Building your own order executor? Start from the opt-in [`executor/`](./executor
 
 ### v0.7 — MCP server for AI agents
 
-- **`mcp/`** — [Model Context Protocol](https://modelcontextprotocol.io) server exposing 15 read-only tools (`pm_profile`, `pm_activity`, `pm_brier`, `pm_mix`, `pm_markout`, `pm_pnl_check`, `pm_scan`, `pm_rewards`, `pm_event`, `pm_book`, `pm_updown`, `pm_leaderboard`, `pm_redeem_watchdog`, `pm_v2_check`, `pm_rate_limits`) — [docs/mcp.md](./docs/mcp.md)
+- **`mcp/`** — [Model Context Protocol](https://modelcontextprotocol.io) server exposing 16 read-only tools (`pm_profile`, `pm_activity`, `pm_brier`, `pm_mix`, `pm_markout`, `pm_pnl_check`, `pm_scan`, `pm_rewards`, `pm_event`, `pm_arb`, `pm_book`, `pm_updown`, `pm_leaderboard`, `pm_redeem_watchdog`, `pm_v2_check`, `pm_rate_limits`) — [docs/mcp.md](./docs/mcp.md)
 - The CLI is the contract: every tool shells out to `pm`, so the server is exactly as read-only as the CLI; inputs are allowlist-validated before reaching argv
 - Order placement is deliberately **not** exposed over MCP — the executor stays a separate, human-wired opt-in
 

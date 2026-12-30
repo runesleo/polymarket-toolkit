@@ -44,7 +44,7 @@ function scanArgv(command: string, args: Record<string, unknown>, keys: string[]
     const value = args[key];
     if (value === undefined) continue;
     if (args.slug !== undefined) throw new ToolArgumentError(`slug cannot be combined with ${key}`);
-    const flag = "--" + key.replaceAll("_", "-");
+    const flag = "--" + key.replaceAll("_", "-").replace(/[A-Z]/g, c => "-" + c.toLowerCase());
     if (typeof value === "boolean") {
       if (value) argv.push(flag);
       continue;
@@ -156,6 +156,18 @@ export const PM_TOOLS: PmTool[] = [
       sort: z.enum(["volume", "overround", "outcomes"]).optional(),
     },
     buildArgv: (a) => scanArgv("event", a, ["limit", "min_volume", "neg_risk_only", "sort"]),
+  },
+  {
+    name: "pm_arb",
+    description:
+      "Rank NegRisk YES bundles and binary market pairs by absolute implied-price deviation from $1. Negative edges indicate underround, positive edges overround. Gross of fees, gas, merge/split mechanics and depth. Verify with pm_book.",
+    schema: {
+      limit: z.number().int().min(0).max(100).optional().describe("Rows (default 20, 0 for summary only)"),
+      minEdgeBps: z.number().finite().nonnegative().optional().describe("Minimum absolute deviation in bps (default 50)"),
+      minLiquidity: z.number().finite().nonnegative().optional().describe("Minimum liquidity in USD (default 1000)"),
+      type: z.enum(["all", "negrisk", "binary"]).optional().describe("Scan type (default all)"),
+    },
+    buildArgv: (a) => scanArgv("arb", a, ["limit", "minEdgeBps", "minLiquidity", "type"]),
   },
   {
     name: "pm_book",
