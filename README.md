@@ -66,6 +66,7 @@ Prefer `./bin/pm` from repo root (no install step). Or: `npm run pm -- profile �
 | `pm scan` | Top markets by 24h volume + spread |
 | `pm book <market-slug\|token-id>` | Live CLOB depth, spread and simulated buy or sell slippage |
 | `pm arb` | Rank NegRisk bundles and binary pairs by absolute deviation from $1 |
+| `pm search <query...>` | Find event and market slugs by keyword |
 | `pm movers` | Rank live markets by the first outcome’s absolute price change |
 | `pm ending` | Find contested markets closing within a time window |
 | `pm event [event-slug]` | Full YES probability ladder or multi-outcome event scan with bundle quotes |
@@ -83,6 +84,19 @@ Prefer `./bin/pm` from repo root (no install step). Or: `npm run pm -- profile �
 | `pm markets` | Quick Gamma market list |
 
 Audit-grade PnL (Python): `python3 skills/polymarket-pnl/compute_precise_pnl.py --address …`
+
+### `pm search` — find events and markets by keyword
+
+```bash
+./bin/pm search bitcoin price
+./bin/pm search "Fed rates" --status resolved --limit 5 --page 2 --sort volume --markets 4 --json
+```
+
+Search public Gamma data with up to 200 characters. The default is page 1 of active events in relevance order, 10 events per page. Set `--limit` from 1 to 50. Choose `--status active|resolved|all`. With `all`, the CLI omits `events_status` and slices Gamma’s unfiltered 20-event pages to fit your requested page size. Use `resolved` for targeted historical searches. With `--sort volume|liquidity|ending`, the CLI sorts only the returned page by highest volume, highest liquidity or earliest end date.
+
+Each event shows the binary Yes price or its highest-priced outcomes. Set `--markets` from 1 to 50 (default 3). Closed markets appear in the preview only for closed events. With `--json`, pass `rows[].eventSlug` to `pm event <slug>` or any slug in `rows[].marketSlugs` to `pm book <market-slug>`. The slug list includes markets outside the preview.
+
+To inspect a specific leader, use its `marketSlug` and zero-based `outcomeIndex` with `pm book <marketSlug> --outcome <outcomeIndex>`. For example, if the outcomes are `["No","Yes"]`, use `--outcome 1` for Yes. Omitting the flag selects No in this example. Each entry in `rows[].leaders` includes the actual `outcomeLabel` separately from the display `label`, which may describe a group.
 
 ### `pm movers` — live market movers and momentum scanner
 
@@ -273,7 +287,7 @@ Building your own order executor? Start from the opt-in [`executor/`](./executor
 
 ### v0.7 — MCP server for AI agents
 
-- **`mcp/`** — [Model Context Protocol](https://modelcontextprotocol.io) server exposing 18 read-only tools (`pm_profile`, `pm_activity`, `pm_brier`, `pm_mix`, `pm_markout`, `pm_pnl_check`, `pm_scan`, `pm_rewards`, `pm_event`, `pm_arb`, `pm_ending`, `pm_movers`, `pm_book`, `pm_updown`, `pm_leaderboard`, `pm_redeem_watchdog`, `pm_v2_check`, `pm_rate_limits`) — [docs/mcp.md](./docs/mcp.md)
+- **`mcp/`** — [Model Context Protocol](https://modelcontextprotocol.io) server exposing 19 read-only tools (`pm_profile`, `pm_activity`, `pm_brier`, `pm_mix`, `pm_markout`, `pm_pnl_check`, `pm_scan`, `pm_rewards`, `pm_event`, `pm_arb`, `pm_ending`, `pm_search`, `pm_movers`, `pm_book`, `pm_updown`, `pm_leaderboard`, `pm_redeem_watchdog`, `pm_v2_check`, `pm_rate_limits`) — [docs/mcp.md](./docs/mcp.md)
 - The CLI is the contract: every tool shells out to `pm`, so the server is exactly as read-only as the CLI; inputs are allowlist-validated before reaching argv
 - Order placement is deliberately **not** exposed over MCP — the executor stays a separate, human-wired opt-in
 

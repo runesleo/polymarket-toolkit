@@ -39,18 +39,28 @@ export const round = (n: number) => Number(n.toPrecision(15));
 
 export const basisPoints = (delta: number) => Math.round(Number((delta * 10000).toFixed(6)));
 
-export function outcomePrices(market: GammaRecord) {
+export function outcomeData(market: GammaRecord) {
   const labels = parseArray(market.outcomes)?.map(text);
-  const prices = parseArray(market.outcomePrices)?.map(p => amount(p, 1));
-  if (!labels || labels.length < 2 || labels.some(label => !label) || prices?.length !== labels.length ||
-      !prices.every(p => p != null)) return null;
+  if (!labels || labels.length < 2 || labels.some(label => !label)) return null;
   const names = labels.map(label => label.toLowerCase());
   if (new Set(names).size !== names.length) return null;
   const binary = names.length === 2 && names.includes("yes") && names.includes("no");
+  const prices = parseArray(market.outcomePrices)?.map(p => amount(p, 1));
+  return {
+    labels,
+    yesIndex: binary ? names.indexOf("yes") : null,
+    prices: prices?.length === labels.length && prices.every(p => p != null) ? prices : null,
+  };
+}
+
+export function outcomePrices(market: GammaRecord) {
+  const data = outcomeData(market);
+  if (!data?.prices) return null;
+  const { labels, prices, yesIndex } = data;
   return {
     labels, prices,
-    yesPrice: binary ? prices[names.indexOf("yes")] : null,
-    noPrice: binary ? prices[names.indexOf("no")] : null,
+    yesPrice: yesIndex === null ? null : prices[yesIndex],
+    noPrice: yesIndex === null ? null : prices[1 - yesIndex],
   };
 }
 

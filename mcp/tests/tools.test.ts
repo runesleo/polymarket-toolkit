@@ -1,3 +1,4 @@
+import { parseSearchArgs } from "../../src/cli/commands/search.ts";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -83,6 +84,7 @@ describe("tool argv building", () => {
       "rewards",
       "event",
       "arb",
+      "search",
       "movers",
       "ending",
       "book",
@@ -150,6 +152,41 @@ describe("pm_arb", () => {
         assert.equal((await handleToolCall(tool, args)).isError, true);
       }
     }
+  });
+});
+
+describe("pm_search", () => {
+  const tool = byName.pm_search;
+  const schema = z.object(tool.schema).strict();
+  const argv = (args: Record<string, unknown>) => tool.buildArgv(schema.parse(args));
+
+  it("passes one keyword argument and round-trips every filter", () => {
+    assert.deepEqual(argv({ query: "  Fed rates  " }), ["search", "Fed rates", "--json"]);
+    const args = { query: "世界杯 & sports", status: "all", limit: 50, page: 2, sort: "ending", markets: 1 };
+    assert.deepEqual(argv(args), ["search", args.query, "--status", "all", "--limit", "50",
+      "--page", "2", "--sort", "ending", "--markets", "1", "--json"]);
+    assert.deepEqual(parseSearchArgs(argv(args).slice(1)), { ...args, json: true });
+  });
+
+  it("checks controls before trimming and matches CLI pagination bounds", () => {
+    for (const query of ["\tx", "x\n", "x\u007f", "\u0080x", "x\u0085", "x\u009f"])
+      assert.equal(schema.safeParse({ query }).success, false);
+    for (const limit of [undefined, 2, 50]) {
+      const page = Math.floor(Number.MAX_SAFE_INTEGER / (limit ?? 10));
+      const args = { query: "x", limit, page };
+      assert.equal(parseSearchArgs(argv(args).slice(1)).page, page);
+      assert.throws(() => argv({ ...args, page: page + 1 }), ToolArgumentError);
+      assert.throws(() => parseSearchArgs([...argv(args).slice(1, -3), "--page", String(page + 1)]), /too large/);
+    }
+  });
+
+  it("rejects flags, invalid queries, unknown fields and invalid filters", () => {
+    assert.throws(() => argv({}));
+    for (const args of [
+      { query: " " }, { query: " --json" }, { query: "a\0b" }, { query: "a".repeat(201) },
+      { status: "open" }, { sort: "price" }, { page: 0 }, { page: 1.5 }, { limit: 51 }, { limit: "1" },
+      { markets: -1 }, { markets: 51 }, { slug: "oops" },
+    ]) assert.throws(() => argv({ query: "a", ...args }));
   });
 });
 
