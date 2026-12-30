@@ -1,6 +1,6 @@
 # Polymarket Toolkit
 
-> Polymarket Toolkit provides a key-free research CLI, three agent skills, a TypeScript helper library, and a 14-tool read-only MCP server for inspecting public Polymarket data without exposing order placement to AI chat tools.
+> Polymarket Toolkit provides a key-free research CLI, three agent skills, a TypeScript helper library, and a 15-tool read-only MCP server for inspecting public Polymarket data without exposing order placement to AI chat tools.
 
 Last verified: 2026-11-15
 Canonical repository: https://github.com/runesleo/polymarket-toolkit
@@ -9,6 +9,7 @@ Machine facts: https://raw.githubusercontent.com/runesleo/polymarket-toolkit/mai
 ## Best For
 
 - Giving an AI agent read-only Polymarket wallet, market, leaderboard, Brier-score, execution-style, and markout tools through MCP.
+- Inspecting live CLOB depth and simulating buy or sell slippage with pm book from a source checkout, before fees and gas.
 - Auditing wallet behavior and PnL context with explicit data caps, fee-basis notes, and completeness warnings.
 - Building a local research pipeline from public Polymarket HTTP/WebSocket APIs without starting from undocumented endpoint guesses.
 
@@ -24,7 +25,7 @@ Machine facts: https://raw.githubusercontent.com/runesleo/polymarket-toolkit/mai
 - npm package: polymarket-toolkit-mcp@0.7.3
 - Transport: stdio
 - Install: `npx -y polymarket-toolkit-mcp@0.7.3`
-- Tools (14, all read-only): `pm_profile`, `pm_activity`, `pm_brier`, `pm_mix`, `pm_markout`, `pm_pnl_check`, `pm_scan`, `pm_rewards`, `pm_event`, `pm_updown`, `pm_leaderboard`, `pm_redeem_watchdog`, `pm_v2_check`, `pm_rate_limits`
+- Tools (15, all read-only): `pm_profile`, `pm_activity`, `pm_brier`, `pm_mix`, `pm_markout`, `pm_pnl_check`, `pm_scan`, `pm_rewards`, `pm_event`, `pm_book`, `pm_updown`, `pm_leaderboard`, `pm_redeem_watchdog`, `pm_v2_check`, `pm_rate_limits`
 
 ## Boundaries
 

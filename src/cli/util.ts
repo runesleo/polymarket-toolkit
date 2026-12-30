@@ -27,6 +27,8 @@ Usage:
   pm scan [--limit N] [--min-volume N]     Market scanner (24h volume · spread)
   pm event [event-slug] [--json]           YES ladder or multi-outcome event scan
     Scan only: [--limit N] [--min-volume N] [--neg-risk-only] [--sort volume|overround|outcomes]
+  pm book <market-slug|token-id> [--outcome <name|index>] [--side buy|sell]
+    [--amount <usdc> | --shares <n>] [--levels <n>] [--json]   Orderbook depth and slippage
   pm rewards [slug] [--pages N|all] [--json]   LP reward pools + qualifying size and spread
     [--limit N] [--min-rate N] [--max-min-size N] [--sort rate|pool-per-liquidity]
   pm updown <event-slug> [--json]          Crypto updown Gamma fields / resolution

@@ -10,7 +10,7 @@
   "ai_info_url": "https://raw.githubusercontent.com/runesleo/polymarket-toolkit/main/ai-info.json",
   "llms_url": "https://raw.githubusercontent.com/runesleo/polymarket-toolkit/main/llms.txt",
   "category": "Read-only Polymarket research toolkit and MCP server",
-  "one_sentence_description": "Polymarket Toolkit provides a key-free research CLI, three agent skills, a TypeScript helper library, and a 14-tool read-only MCP server for inspecting public Polymarket data without exposing order placement to AI chat tools.",
+  "one_sentence_description": "Polymarket Toolkit provides a key-free research CLI, three agent skills, a TypeScript helper library, and a 15-tool read-only MCP server for inspecting public Polymarket data without exposing order placement to AI chat tools.",
   "maintainer": {
     "name": "Leo",
     "handle": "@runes_leo",
@@ -20,6 +20,7 @@
   },
   "best_for": [
     "Giving an AI agent read-only Polymarket wallet, market, leaderboard, Brier-score, execution-style, and markout tools through MCP.",
+    "Inspecting live CLOB depth and simulating buy or sell slippage with pm book from a source checkout, before fees and gas.",
     "Auditing wallet behavior and PnL context with explicit data caps, fee-basis notes, and completeness warnings.",
     "Building a local research pipeline from public Polymarket HTTP/WebSocket APIs without starting from undocumented endpoint guesses."
   ],
@@ -50,6 +51,7 @@
         "pm_scan",
         "pm_rewards",
         "pm_event",
+        "pm_book",
         "pm_updown",
         "pm_leaderboard",
         "pm_redeem_watchdog",

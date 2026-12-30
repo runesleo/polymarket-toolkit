@@ -42,9 +42,9 @@ Generic MCP client config:
 }
 ```
 
-## Tools (14, all read-only)
+## Tools (15, all read-only)
 
-`pm_rewards` and `pm_event` are available from a source checkout of this repository and will ship in the next MCP package release. The pinned npm package `polymarket-toolkit-mcp@0.7.3` exposes the previous 12 tools.
+`pm_rewards`, `pm_event` and `pm_book` are available from a source checkout of this repository and will ship in the next MCP package release. The pinned npm package `polymarket-toolkit-mcp@0.7.3` exposes the previous 12 tools.
 
 | Tool | Args | Backing CLI |
 |---|---|---|
@@ -55,6 +55,7 @@ Generic MCP client config:
 | `pm_markout` | address/username, fills? | `pm markout <x> --json` |
 | `pm_pnl_check` | 0x address | `pm pnl-check <x> --json` |
 | `pm_scan` | — | `pm scan` |
+| `pm_book` | `target`, optional `outcome`, `side`, `amount` or `shares`, `levels` | `pm book <target> --json` |
 | `pm_event` | `slug` alone or optional `limit`, `min_volume`, `neg_risk_only`, `sort` | `pm event [event-slug] --json` |
 | `pm_rewards` | `slug` alone or optional `pages`, `limit`, `min_rate`, `max_min_size`, `sort` | `pm rewards [slug] --json` |
 | `pm_updown` | event slug | `pm updown <slug> --json` |
@@ -62,6 +63,8 @@ Generic MCP client config:
 | `pm_redeem_watchdog` | 0x address | `pm redeem <x>` |
 | `pm_v2_check` | — | `pm v2-check` |
 | `pm_rate_limits` | — | `pm limits` (offline) |
+
+`pm_book` accepts a market slug with an optional outcome label or zero-based index (default first), or a numeric outcome token ID. It reports depth within ±1%, ±2% and ±5% of mid. One-sided, locked and crossed books return an empty `depthBands` array. Set `levels` to 0–50 (default 5) to control displayed quotes. Simulate a buy (default) or sell with `shares` or a USDC `amount` to spend or receive. Check for partial fills. Simulations use the full visible snapshot and exclude fees, gas and later changes.
 
 `pm_event` returns a full ladder for one slug. Without a slug it samples up to 100 active events by 24h volume and ranks multi-outcome events by `volume`, absolute `overround` or `outcomes` (15 rows by default, 0 for counts only). Missing quotes give null totals on that side. Non-NegRisk outcomes can overlap. Gross bundle spreads exclude fees, gas, merge mechanics and depth beyond the best quotes.
 
