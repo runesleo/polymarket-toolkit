@@ -42,9 +42,9 @@ Generic MCP client config:
 }
 ```
 
-## Tools (13, all read-only)
+## Tools (14, all read-only)
 
-`pm_rewards` is available from a source checkout of this repository and will ship in the next MCP package release. The pinned npm package `polymarket-toolkit-mcp@0.7.3` exposes the previous 12 tools.
+`pm_rewards` and `pm_event` are available from a source checkout of this repository and will ship in the next MCP package release. The pinned npm package `polymarket-toolkit-mcp@0.7.3` exposes the previous 12 tools.
 
 | Tool | Args | Backing CLI |
 |---|---|---|
@@ -55,12 +55,15 @@ Generic MCP client config:
 | `pm_markout` | address/username, fills? | `pm markout <x> --json` |
 | `pm_pnl_check` | 0x address | `pm pnl-check <x> --json` |
 | `pm_scan` | — | `pm scan` |
+| `pm_event` | `slug` alone or optional `limit`, `min_volume`, `neg_risk_only`, `sort` | `pm event [event-slug] --json` |
 | `pm_rewards` | `slug` alone or optional `pages`, `limit`, `min_rate`, `max_min_size`, `sort` | `pm rewards [slug] --json` |
 | `pm_updown` | event slug | `pm updown <slug> --json` |
 | `pm_leaderboard` | — | `pm lb` |
 | `pm_redeem_watchdog` | 0x address | `pm redeem <x>` |
 | `pm_v2_check` | — | `pm v2-check` |
 | `pm_rate_limits` | — | `pm limits` (offline) |
+
+`pm_event` returns a full ladder for one slug. Without a slug it samples up to 100 active events by 24h volume and ranks multi-outcome events by `volume`, absolute `overround` or `outcomes` (15 rows by default, 0 for counts only). Missing quotes give null totals on that side. Non-NegRisk outcomes can overlap. Gross bundle spreads exclude fees, gas, merge mechanics and depth beyond the best quotes.
 
 `pm_rewards` defaults to a sample of the top ~1,000 markets by 24h volume.
 Check `summary.incomplete` and `summary.incompleteReason`. Rankings and totals cover

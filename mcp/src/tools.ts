@@ -30,6 +30,27 @@ export interface PmTool {
   buildArgv(args: Record<string, unknown>): string[];
 }
 
+function scanArgv(command: string, args: Record<string, unknown>, keys: string[]) {
+  const argv = [command];
+  if (args.slug !== undefined) argv.push(String(args.slug));
+  for (const key of keys) {
+    const value = args[key];
+    if (value === undefined) continue;
+    if (args.slug !== undefined) throw new ToolArgumentError(`slug cannot be combined with ${key}`);
+    const flag = "--" + key.replaceAll("_", "-");
+    if (typeof value === "boolean") {
+      if (value) argv.push(flag);
+      continue;
+    }
+    // CLI numeric filters accept decimal literals only.
+    const arg = typeof value === "number" && String(value).includes("e")
+      ? value.toLocaleString("en-US", { useGrouping: false, maximumSignificantDigits: 17 })
+      : String(value);
+    argv.push(flag, arg);
+  }
+  return [...argv, "--json"];
+}
+
 export const PM_TOOLS: PmTool[] = [
   {
     name: "pm_profile",
@@ -118,21 +139,20 @@ export const PM_TOOLS: PmTool[] = [
       max_min_size: z.number().nonnegative().optional().describe("Maximum required minimum order size in shares"),
       sort: z.enum(["rate", "pool-per-liquidity"]).optional().describe("Rank by daily pool (default) or pool per $1,000 of liquidity"),
     },
-    buildArgv: (a) => {
-      const argv = ["rewards"];
-      if (a.slug !== undefined) argv.push(String(a.slug));
-      for (const key of ["pages", "limit", "min_rate", "max_min_size", "sort"]) {
-        const value = a[key];
-        if (value === undefined) continue;
-        if (a.slug !== undefined) throw new ToolArgumentError(`slug cannot be combined with ${key}`);
-        // The CLI accepts decimal literals only, even for very small rates.
-        const arg = typeof value === "number" && String(value).includes("e")
-          ? value.toLocaleString("en-US", { useGrouping: false, maximumSignificantDigits: 17 })
-          : String(value);
-        argv.push("--" + key.replaceAll("_", "-"), arg);
-      }
-      return [...argv, "--json"];
+    buildArgv: (a) => scanArgv("rewards", a, ["pages", "limit", "min_rate", "max_min_size", "sort"]),
+  },
+  {
+    name: "pm_event",
+    description:
+      "Look up a Gamma event slug for its full YES probability ladder or scan the top 100 active events by 24h volume for multi-outcome bundle spreads. Overround ranks by absolute deviation from $1. Only NegRisk assumes mutually exclusive outcomes. Quotes exclude fees, gas and depth.",
+    schema: {
+      slug: safeString("event slug").optional().describe("One Gamma event slug, used alone"),
+      limit: z.number().int().min(0).max(100).optional().describe("Rows (default 15, 0 for summary only)"),
+      min_volume: z.number().nonnegative().optional().describe("Minimum event 24h volume in USD"),
+      neg_risk_only: z.boolean().optional(),
+      sort: z.enum(["volume", "overround", "outcomes"]).optional(),
     },
+    buildArgv: (a) => scanArgv("event", a, ["limit", "min_volume", "neg_risk_only", "sort"]),
   },
   {
     name: "pm_updown",

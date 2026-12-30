@@ -9,7 +9,7 @@
   "ai_info_url": "https://raw.githubusercontent.com/runesleo/polymarket-toolkit/main/ai-info.json",
   "llms_url": "https://raw.githubusercontent.com/runesleo/polymarket-toolkit/main/llms.txt",
   "category": "Read-only Polymarket research toolkit and MCP server",
-  "one_sentence_description": "Polymarket Toolkit provides a key-free research CLI, three agent skills, a TypeScript helper library, and a 13-tool read-only MCP server for inspecting public Polymarket data without exposing order placement to AI chat tools.",
+  "one_sentence_description": "Polymarket Toolkit provides a key-free research CLI, three agent skills, a TypeScript helper library, and a 14-tool read-only MCP server for inspecting public Polymarket data without exposing order placement to AI chat tools.",
   "maintainer": {
     "name": "Leo",
     "handle": "@runes_leo",
@@ -48,6 +48,7 @@
         "pm_pnl_check",
         "pm_scan",
         "pm_rewards",
+        "pm_event",
         "pm_updown",
         "pm_leaderboard",
         "pm_redeem_watchdog",

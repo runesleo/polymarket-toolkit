@@ -64,6 +64,7 @@ Prefer `./bin/pm` from repo root (no install step). Or: `npm run pm -- profile �
 | `pm profile` | LB PnL + open positions sample + Brier hint |
 | `pm activity` | Activity pagination (v2 cursor) + incomplete-scan warnings |
 | `pm scan` | Top markets by 24h volume + spread |
+| `pm event [event-slug]` | Full YES probability ladder or multi-outcome event scan with bundle quotes |
 | `pm rewards [slug]` | Active LP reward pools, minimum shares, spread limits and pool per $1,000 of liquidity |
 | `pm updown` | Crypto updown event fields / resolution source |
 | `pm v2-check` | V2 CTF split/merge checklist + activity sample |
@@ -78,6 +79,18 @@ Prefer `./bin/pm` from repo root (no install step). Or: `npm run pm -- profile �
 | `pm markets` | Quick Gamma market list |
 
 Audit-grade PnL (Python): `python3 skills/polymarket-pnl/compute_precise_pnl.py --address …`
+
+### `pm event` — probability ladders and bundle spreads
+
+```bash
+./bin/pm event --min-volume 10000 --neg-risk-only --sort overround --limit 10
+./bin/pm event --sort outcomes --json
+./bin/pm event <event-slug> --json
+```
+
+The scan samples up to 100 active Gamma events by 24h volume, keeps events with at least two live outcomes and shows 15 by default. Use `--limit 0` for counts only. Sort by `volume` (default), `outcomes` or `overround` (absolute YES sum deviation from $1). Supply a slug with only optional `--json` for every live outcome, highest YES price first.
+
+YES and ask basis points measure the sum minus $1. Bid basis points measure $1 minus the bid sum. Each sum requires complete data on its own side. Only NegRisk events assume mutually exclusive outcomes. Other markets can overlap, so sums above $1 do not imply arbitrage. An ask sum below $1 is gross of fees, gas, merge mechanics and depth beyond the best quotes.
 
 ### `pm rewards` — liquidity reward pools
 
@@ -206,7 +219,7 @@ Building your own order executor? Start from the opt-in [`executor/`](./executor
 
 ### v0.7 — MCP server for AI agents
 
-- **`mcp/`** — [Model Context Protocol](https://modelcontextprotocol.io) server exposing 13 read-only tools (`pm_profile`, `pm_activity`, `pm_brier`, `pm_mix`, `pm_markout`, `pm_pnl_check`, `pm_scan`, `pm_rewards`, `pm_updown`, `pm_leaderboard`, `pm_redeem_watchdog`, `pm_v2_check`, `pm_rate_limits`) — [docs/mcp.md](./docs/mcp.md)
+- **`mcp/`** — [Model Context Protocol](https://modelcontextprotocol.io) server exposing 14 read-only tools (`pm_profile`, `pm_activity`, `pm_brier`, `pm_mix`, `pm_markout`, `pm_pnl_check`, `pm_scan`, `pm_rewards`, `pm_event`, `pm_updown`, `pm_leaderboard`, `pm_redeem_watchdog`, `pm_v2_check`, `pm_rate_limits`) — [docs/mcp.md](./docs/mcp.md)
 - The CLI is the contract: every tool shells out to `pm`, so the server is exactly as read-only as the CLI; inputs are allowlist-validated before reaching argv
 - Order placement is deliberately **not** exposed over MCP — the executor stays a separate, human-wired opt-in
 

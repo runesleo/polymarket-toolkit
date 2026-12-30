@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { z } from "zod";
 
+import { parseEventArgs } from "../../src/cli/commands/event.ts";
 import { parseRewardArgs } from "../../src/cli/commands/rewards.ts";
 import { PM_TOOLS } from "../src/tools.ts";
 import { runPmCli } from "../src/runner.ts";
@@ -73,6 +74,7 @@ describe("tool argv building", () => {
       "pnl-check",
       "scan",
       "rewards",
+      "event",
       "updown",
       "lb",
       "redeem",
@@ -83,6 +85,49 @@ describe("tool argv building", () => {
       const argv = tool.buildArgv({ input: "x0", address: "0xabc", slug: "s1" });
       assert.ok(allowed.has(argv[0]), `${tool.name} maps to unexpected command ${argv[0]}`);
       assert.ok(!argv.includes("--save"), `${tool.name} must not write snapshots`);
+    }
+  });
+});
+
+describe("pm_event", () => {
+  const tool = byName.pm_event;
+  const schema = z.object(tool.schema);
+  const argv = (args: Record<string, unknown>) => tool.buildArgv(schema.parse(args));
+
+  it("preserves defaults and accepts one event slug", () => {
+    assert.deepEqual(argv({}), ["event", "--json"]);
+    assert.deepEqual(argv({ slug: "race-1" }), ["event", "race-1", "--json"]);
+    assert.deepEqual(argv({ neg_risk_only: false }), ["event", "--json"]);
+  });
+
+  it("emits scan flags and round-trips decimal filters through the CLI", () => {
+    assert.deepEqual(argv({ limit: 100, min_volume: 0, neg_risk_only: true, sort: "outcomes" }),
+      ["event", "--limit", "100", "--min-volume", "0", "--neg-risk-only", "--sort", "outcomes", "--json"]);
+    const [command, ...args] = argv({ limit: 0, min_volume: 1e-7, neg_risk_only: true, sort: "overround" });
+    assert.equal(command, "event");
+    assert.ok(args.includes("0.0000001"));
+    const parsed = parseEventArgs(args);
+    assert.deepEqual([parsed.limit, parsed.minVolume24hr, parsed.negRiskOnly, parsed.sort, parsed.json],
+      [0, 1e-7, true, "overround", true]);
+  });
+
+  it("rejects unsafe slugs and invalid scan options", () => {
+    for (const [key, values] of Object.entries({
+      slug: ["", "-x", "--limit", "two words", "a;b"],
+      limit: [-1, 0.5, 101], min_volume: [-0.1, Infinity, NaN],
+      neg_risk_only: [1, "true"], sort: ["liquidity"],
+    })) {
+      for (const value of values)
+        assert.equal(schema.safeParse({ [key]: value }).success, false, `${key}=${value}`);
+    }
+  });
+
+  it("rejects each scan option with a slug before invoking the CLI", async () => {
+    const options = { limit: 0, min_volume: 0, neg_risk_only: false, sort: "volume" };
+    for (const [key, value] of Object.entries(options)) {
+      const result = await handleToolCall(tool, { slug: "race-1", [key]: value });
+      assert.equal(result.isError, true);
+      assert.equal(result.content[0].text, `invalid arguments: slug cannot be combined with ${key}`);
     }
   });
 });
