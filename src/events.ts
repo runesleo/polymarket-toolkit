@@ -1,18 +1,18 @@
 import { fetchGammaEventsBySlug, GAMMA_API_BASE, pmGetJson } from "./index.ts";
 
-type GammaRecord = Record<string, unknown>;
-function isRecord(value: unknown): value is GammaRecord {
+export type GammaRecord = Record<string, unknown>;
+export function isRecord(value: unknown): value is GammaRecord {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function amount(value: unknown, max = Infinity): number | null {
+export function amount(value: unknown, max = Infinity): number | null {
   if (typeof value === "string" && /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim()))
     value = Number(value);
   return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= max
     ? value : null;
 }
 
-function parseArray(value: unknown): unknown[] | null {
+export function parseArray(value: unknown): unknown[] | null {
   if (typeof value === "string") {
     try { value = JSON.parse(value); } catch { return null; }
   }
@@ -30,12 +30,12 @@ function yesPrice(market: GammaRecord) {
   return index === -1 ? null : amount(prices[index], 1);
 }
 
-const text = (value: unknown) => typeof value === "string" ? value.trim() : "";
-const round = (n: number) => Number(n.toPrecision(15));
+export const text = (value: unknown) => typeof value === "string" ? value.trim() : "";
+export const round = (n: number) => Number(n.toPrecision(15));
 
-const basisPoints = (delta: number) => Math.round(Number((delta * 10000).toFixed(6)));
+export const basisPoints = (delta: number) => Math.round(Number((delta * 10000).toFixed(6)));
 
-function stats(row: GammaRecord) {
+export function stats(row: GammaRecord) {
   return {
     slug: text(row.slug),
     volume24hr: amount(row.volume24hr),
@@ -43,11 +43,19 @@ function stats(row: GammaRecord) {
   };
 }
 
-function outcome(market: GammaRecord) {
+export function marketQuotes(market: GammaRecord) {
   const bestBid = amount(market.bestBid, 1);
   const bestAsk = amount(market.bestAsk, 1);
   const spread = bestBid != null && bestAsk != null && bestAsk >= bestBid
     ? round(bestAsk - bestBid) : null;
+  return {
+    bestBid, bestAsk, spread,
+    spreadCents: spread == null ? null : Number((spread * 100).toFixed(4)),
+    acceptingOrders: typeof market.acceptingOrders === "boolean" ? market.acceptingOrders : null,
+  };
+}
+
+function outcome(market: GammaRecord) {
   const question = text(market.question);
   const groupItemTitle = text(market.groupItemTitle);
   const fields = stats(market);
@@ -55,9 +63,7 @@ function outcome(market: GammaRecord) {
     ...fields, question, groupItemTitle,
     label: groupItemTitle || question || fields.slug || "Unnamed outcome",
     yesPrice: yesPrice(market),
-    bestBid, bestAsk, spread,
-    spreadCents: spread == null ? null : Number((spread * 100).toFixed(4)),
-    acceptingOrders: typeof market.acceptingOrders === "boolean" ? market.acceptingOrders : null,
+    ...marketQuotes(market),
   };
 }
 

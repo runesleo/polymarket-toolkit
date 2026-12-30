@@ -7,6 +7,7 @@
  */
 
 import { readFileSync } from "node:fs";
+import { z } from "zod";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
@@ -27,7 +28,7 @@ const server = new McpServer({
 for (const tool of PM_TOOLS) {
   server.registerTool(
     tool.name,
-    { description: tool.description, inputSchema: tool.schema },
+    { description: tool.description, inputSchema: z.object(tool.schema).strict() },
     (args: Record<string, unknown>) => handleToolCall(tool, args),
   );
 }

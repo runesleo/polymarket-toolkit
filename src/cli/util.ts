@@ -18,6 +18,12 @@ export function printJson(value: unknown): void {
   console.log(JSON.stringify(value, null, 2));
 }
 
+export const money = (n: number | null) => n == null ? "—" : "$" + n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+export const percent = (n: number | null) => n == null ? "—" : (100 * n).toFixed(2) + "%";
+export function sum(value: number | null, bps: number | null) {
+  return value == null || bps == null ? "—" : `${value.toFixed(4)} (${bps > 0 ? "+" : ""}${bps} bps)`;
+}
+
 export function usage(): void {
   console.log(`pm — Polymarket Toolkit CLI (builders · public APIs only)
 
@@ -27,6 +33,8 @@ Usage:
   pm scan [--limit N] [--min-volume N]     Market scanner (24h volume · spread)
   pm event [event-slug] [--json]           YES ladder or multi-outcome event scan
     Scan only: [--limit N] [--min-volume N] [--neg-risk-only] [--sort volume|overround|outcomes]
+  pm arb [--type all|negrisk|binary] [--json]   Scan implied sums for underround and overround
+    [--limit N] [--min-edge-bps N] [--min-liquidity N]
   pm book <market-slug|token-id> [--outcome <name|index>] [--side buy|sell]
     [--amount <usdc> | --shares <n>] [--levels <n>] [--json]   Orderbook depth and slippage
   pm rewards [slug] [--pages N|all] [--json]   LP reward pools + qualifying size and spread

@@ -1,3 +1,4 @@
+import { runArb } from "./commands/arb.ts";
 import { runBook } from "./commands/book.ts";
 import { runEvent } from "./commands/event.ts";
 import { runActivity } from "./commands/activity.ts";
@@ -53,6 +54,9 @@ async function main(): Promise<void> {
       break;
     case "cashflow":
       await runCashflow(rest);
+      break;
+    case "arb":
+      await runArb(rest);
       break;
     case "book":
       await runBook(rest);

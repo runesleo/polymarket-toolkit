@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { z } from "zod";
 
+import { parseArbArgs } from "../../src/cli/commands/arb.ts";
 import { parseBookArgs } from "../../src/cli/commands/book.ts";
 import { parseEventArgs } from "../../src/cli/commands/event.ts";
 import { parseRewardArgs } from "../../src/cli/commands/rewards.ts";
@@ -76,6 +80,7 @@ describe("tool argv building", () => {
       "scan",
       "rewards",
       "event",
+      "arb",
       "book",
       "updown",
       "lb",
@@ -87,6 +92,51 @@ describe("tool argv building", () => {
       const argv = tool.buildArgv({ input: "x0", address: "0xabc", slug: "s1", target: "s1" });
       assert.ok(allowed.has(argv[0]), `${tool.name} maps to unexpected command ${argv[0]}`);
       assert.ok(!argv.includes("--save"), `${tool.name} must not write snapshots`);
+    }
+  });
+});
+
+describe("pm_arb", () => {
+  const tool = byName.pm_arb;
+
+  it("rejects unknown keys during SDK validation before the handler runs", async () => {
+    const client = new Client({ name: "validation-test", version: "1" });
+    const transport = new StdioClientTransport({
+      command: process.execPath,
+      args: ["--experimental-strip-types", fileURLToPath(new URL("../src/server.ts", import.meta.url))],
+    });
+    try {
+      await client.connect(transport);
+      const result = await client.callTool({ name: "pm_arb", arguments: { min_edge_bps: 50 } });
+      assert.equal(result.isError, true);
+      assert.match(JSON.stringify(result.content), /Input validation error.*min_edge_bps/);
+    } finally {
+      await client.close();
+    }
+  });
+  const schema = z.object(tool.schema).strict();
+  const argv = (args: Record<string, unknown>) => tool.buildArgv(schema.parse(args));
+
+  it("preserves defaults and maps all filters including zeros", () => {
+    assert.deepEqual(argv({}), ["arb", "--json"]);
+    assert.deepEqual(argv({ limit: 0, minEdgeBps: 0, minLiquidity: 0, type: "all" }),
+      ["arb", "--limit", "0", "--min-edge-bps", "0", "--min-liquidity", "0", "--type", "all", "--json"]);
+    for (const type of ["binary", "negrisk"]) {
+      const filters = { limit: 100, minEdgeBps: 1e-7, minLiquidity: 10.25, type };
+      assert.deepEqual(parseArbArgs(argv(filters).slice(1)), { ...filters, json: true });
+    }
+  });
+
+  it("rejects invalid filters and unknown keys before calling the CLI", async () => {
+    for (const [key, values] of Object.entries({
+      limit: [-1, 0.5, 101, "1"], minEdgeBps: [-1, Infinity, NaN, "0"],
+      minLiquidity: [-0.1, Infinity, NaN, null], type: ["event", "--save"], slug: ["extra"],
+    })) {
+      for (const value of values) {
+        const args = { [key]: value };
+        assert.equal(schema.safeParse(args).success, false);
+        assert.equal((await handleToolCall(tool, args)).isError, true);
+      }
     }
   });
 });
