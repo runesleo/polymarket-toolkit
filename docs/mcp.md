@@ -42,7 +42,9 @@ Generic MCP client config:
 }
 ```
 
-## Tools (12, all read-only)
+## Tools (13, all read-only)
+
+`pm_rewards` is available from a source checkout of this repository and will ship in the next MCP package release. The pinned npm package `polymarket-toolkit-mcp@0.7.3` exposes the previous 12 tools.
 
 | Tool | Args | Backing CLI |
 |---|---|---|
@@ -53,11 +55,24 @@ Generic MCP client config:
 | `pm_markout` | address/username, fills? | `pm markout <x> --json` |
 | `pm_pnl_check` | 0x address | `pm pnl-check <x> --json` |
 | `pm_scan` | — | `pm scan` |
+| `pm_rewards` | `slug` alone or optional `pages`, `limit`, `min_rate`, `max_min_size`, `sort` | `pm rewards [slug] --json` |
 | `pm_updown` | event slug | `pm updown <slug> --json` |
 | `pm_leaderboard` | — | `pm lb` |
 | `pm_redeem_watchdog` | 0x address | `pm redeem <x>` |
 | `pm_v2_check` | — | `pm v2-check` |
 | `pm_rate_limits` | — | `pm limits` (offline) |
+
+`pm_rewards` defaults to a sample of the top ~1,000 markets by 24h volume.
+Check `summary.incomplete` and `summary.incompleteReason`. Rankings and totals cover
+only scanned markets. The daily pool per $1,000 of displayed liquidity is a crowding
+proxy. It cannot predict APY or an individual payout.
+
+Use `{"slug":"your-market-slug"}` alone for a lookup. For scans, `pages` accepts 1–50
+(default 10) and `limit` accepts 0–100 (default 20, 0 for summary only).
+Filter by minimum daily pool in USD (`min_rate`) or cap the minimum qualifying
+order size in shares (`max_min_size`). Both accept non-negative numbers.
+Sort by `rate` (default) or `pool-per-liquidity`. The maximum qualifying spread
+is the distance from midpoint in cents, distinct from the bid–ask spread.
 
 ## Non-goals
 

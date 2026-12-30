@@ -21,6 +21,8 @@ const addressOrUsername = safeString("address/username").describe(
   "0x proxy wallet address or a leaderboard username",
 );
 
+export class ToolArgumentError extends Error {}
+
 export interface PmTool {
   name: string;
   description: string;
@@ -103,6 +105,34 @@ export const PM_TOOLS: PmTool[] = [
     description: "Market scanner: rank active markets by 24h volume and spread.",
     schema: {},
     buildArgv: () => ["scan"],
+  },
+  {
+    name: "pm_rewards",
+    description:
+      "Scan public Gamma LP rewards or look up one market by slug alone. Shows daily pools, minimum qualifying size in shares and maximum qualifying spread from midpoint in cents. Pool per $1,000 of displayed liquidity is a crowding proxy, not an APY or expected payout. The default sample covers the top ~1,000 markets by 24h volume. Check summary.incomplete before interpreting rankings and totals.",
+    schema: {
+      slug: safeString("market slug").optional().describe("One Gamma market slug, used alone"),
+      pages: z.number().int().min(1).max(50).optional().describe("Pages of up to 100 markets (default 10)"),
+      limit: z.number().int().min(0).max(100).optional().describe("Rows (default 20, 0 for summary only)"),
+      min_rate: z.number().nonnegative().optional().describe("Minimum daily pool in USD"),
+      max_min_size: z.number().nonnegative().optional().describe("Maximum required minimum order size in shares"),
+      sort: z.enum(["rate", "pool-per-liquidity"]).optional().describe("Rank by daily pool (default) or pool per $1,000 of liquidity"),
+    },
+    buildArgv: (a) => {
+      const argv = ["rewards"];
+      if (a.slug !== undefined) argv.push(String(a.slug));
+      for (const key of ["pages", "limit", "min_rate", "max_min_size", "sort"]) {
+        const value = a[key];
+        if (value === undefined) continue;
+        if (a.slug !== undefined) throw new ToolArgumentError(`slug cannot be combined with ${key}`);
+        // The CLI accepts decimal literals only, even for very small rates.
+        const arg = typeof value === "number" && String(value).includes("e")
+          ? value.toLocaleString("en-US", { useGrouping: false, maximumSignificantDigits: 17 })
+          : String(value);
+        argv.push("--" + key.replaceAll("_", "-"), arg);
+      }
+      return [...argv, "--json"];
+    },
   },
   {
     name: "pm_updown",
