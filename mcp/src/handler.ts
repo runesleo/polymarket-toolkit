@@ -8,7 +8,7 @@
 import { z } from "zod";
 
 import { runPmCli } from "./runner.ts";
-import type { PmTool } from "./tools.ts";
+import { ToolArgumentError, type PmTool } from "./tools.ts";
 
 export interface ToolTextResult {
   [key: string]: unknown;
@@ -61,8 +61,9 @@ export async function handleToolCall(
     }
     return { content: [{ type: "text", text: result.stdout.trim() }] };
   } catch (err) {
+    const prefix = err instanceof ToolArgumentError ? "invalid arguments" : "executor error";
     return {
-      content: [{ type: "text", text: `executor error: ${(err as Error).message}` }],
+      content: [{ type: "text", text: `${prefix}: ${(err as Error).message}` }],
       isError: true,
     };
   } finally {

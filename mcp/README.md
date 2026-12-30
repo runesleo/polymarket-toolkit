@@ -23,7 +23,9 @@ Generic MCP client config:
 }
 ```
 
-## Tools (12, all read-only)
+## Tools (13, all read-only)
+
+`pm_rewards` is available from a source checkout of this repository and will ship in the next MCP package release. The pinned npm package `polymarket-toolkit-mcp@0.7.3` exposes the previous 12 tools.
 
 | Tool | What it answers |
 |---|---|
@@ -34,11 +36,17 @@ Generic MCP client config:
 | `pm_markout` | Execution quality versus a same-token market baseline |
 | `pm_pnl_check` | Fee-inclusive PnL cross-check vs leaderboard |
 | `pm_scan` | Active markets ranked by 24h volume + spread |
+| `pm_rewards` | Daily LP pools, minimum qualifying shares and maximum distance from midpoint for a scan or one market slug |
 | `pm_updown` | Crypto up/down market fields for an event slug |
 | `pm_leaderboard` | Profit leaderboard snapshot |
 | `pm_redeem_watchdog` | Redeemable positions for an address (no signing) |
 | `pm_v2_check` | V2 CTF readiness diagnostics |
 | `pm_rate_limits` | Known Polymarket API rate limits (offline) |
+
+`pm_rewards` defaults to a sample of the top ~1,000 markets by 24h volume.
+Check `summary.incomplete` and `summary.incompleteReason`. Rankings and totals cover
+only scanned markets. The daily pool per $1,000 of displayed liquidity is a crowding
+proxy. It cannot predict APY or an individual payout.
 
 ## Security model
 

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { z } from "zod";
 
+import { parseRewardArgs } from "../../src/cli/commands/rewards.ts";
 import { PM_TOOLS } from "../src/tools.ts";
 import { runPmCli } from "../src/runner.ts";
 import { handleToolCall } from "../src/handler.ts";
@@ -71,6 +72,7 @@ describe("tool argv building", () => {
       "mix",
       "pnl-check",
       "scan",
+      "rewards",
       "updown",
       "lb",
       "redeem",
@@ -78,9 +80,64 @@ describe("tool argv building", () => {
       "limits",
     ]);
     for (const tool of PM_TOOLS) {
-      const argv = tool.buildArgv({ input: "x0", address: "0xabc", slug: "s1", limit: 5 });
+      const argv = tool.buildArgv({ input: "x0", address: "0xabc", slug: "s1" });
       assert.ok(allowed.has(argv[0]), `${tool.name} maps to unexpected command ${argv[0]}`);
       assert.ok(!argv.includes("--save"), `${tool.name} must not write snapshots`);
+    }
+  });
+});
+
+describe("pm_rewards", () => {
+  const tool = byName.pm_rewards;
+  const schema = z.object(tool.schema);
+  const argv = (args: Record<string, unknown>) => tool.buildArgv(schema.parse(args));
+
+  it("preserves CLI defaults and supports a single market lookup", () => {
+    assert.deepEqual(argv({}), ["rewards", "--json"]);
+    assert.deepEqual(argv({ slug: "market-1" }), ["rewards", "market-1", "--json"]);
+  });
+
+  it("emits only supplied scan flags, including zeros and decimal filters", () => {
+    assert.deepEqual(argv({ limit: 0 }), ["rewards", "--limit", "0", "--json"]);
+    assert.deepEqual(argv({ min_rate: 1e-7 }), ["rewards", "--min-rate", "0.0000001", "--json"]);
+    assert.deepEqual(argv({ sort: "rate" }), ["rewards", "--sort", "rate", "--json"]);
+    assert.deepEqual(
+      argv({ pages: 50, limit: 100, min_rate: 0, max_min_size: 25.5, sort: "pool-per-liquidity" }),
+      ["rewards", "--pages", "50", "--limit", "100", "--min-rate", "0",
+        "--max-min-size", "25.5", "--sort", "pool-per-liquidity", "--json"],
+    );
+  });
+
+  it("round-trips a small rate and summary-only limit through the CLI parser", () => {
+    const [command, ...args] = argv({ min_rate: 1e-7, limit: 0 });
+    assert.equal(command, "rewards");
+    const parsed = parseRewardArgs(args);
+    assert.equal(parsed.minRate, 1e-7);
+    assert.equal(parsed.limit, 0);
+    assert.equal(parsed.json, true);
+  });
+
+  it("rejects unsafe slugs and invalid scan options", () => {
+    for (const [key, values] of Object.entries({
+      slug: ["", "-x", "--pages", "two words", "a;b", "$(id)"],
+      pages: ["all", 0, -1, 1.5, 51],
+      limit: [-1, 0.5, 101],
+      min_rate: [-0.1, Infinity],
+      max_min_size: [-1, NaN],
+      sort: ["liquidity"],
+    })) {
+      for (const value of values) {
+        assert.equal(schema.safeParse({ [key]: value }).success, false, `${key}=${value}`);
+      }
+    }
+  });
+
+  it("rejects each scan option with a slug before invoking the CLI", async () => {
+    const options = { pages: 1, limit: 0, min_rate: 0, max_min_size: 0, sort: "rate" };
+    for (const [key, value] of Object.entries(options)) {
+      const result = await handleToolCall(tool, { slug: "market-1", [key]: value });
+      assert.equal(result.isError, true);
+      assert.equal(result.content[0].text, `invalid arguments: slug cannot be combined with ${key}`);
     }
   });
 });
