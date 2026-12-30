@@ -1,5 +1,5 @@
 import { fetchGammaMarkets } from "./index.ts";
-import { amount, basisPoints, type GammaRecord, isRecord, parseArray, text } from "./events.ts";
+import { amount, isRecord, outcomePrices, spreadBps, text } from "./events.ts";
 
 export type EndingSort = "soonest" | "liquidity" | "volume";
 export type EndingOptions = {
@@ -82,30 +82,6 @@ export function fetchGammaEndingMarkets({ endDateMin, endDateMax, minLiquidity, 
   });
 }
 
-function outcomePrices(market: GammaRecord) {
-  const labels = parseArray(market.outcomes)?.map(text);
-  const prices = parseArray(market.outcomePrices)?.map(p => amount(p, 1));
-  if (!labels || labels.length < 2 || labels.some(label => !label) || prices?.length !== labels.length ||
-      !prices.every(p => p != null)) return null;
-  const leader = prices.reduce((best, p, i) => p > prices[best] ? i : best, 0);
-  const names = labels.map(label => label.toLowerCase());
-  if (new Set(names).size !== names.length) return null;
-  const binary = names.length === 2 && names.includes("yes") && names.includes("no");
-  return {
-    leadingOutcome: labels[leader], leadingPrice: prices[leader],
-    yesPrice: binary ? prices[names.indexOf("yes")] : null,
-    noPrice: binary ? prices[names.indexOf("no")] : null,
-  };
-}
-
-function spreadBps(market: GammaRecord) {
-  const bid = amount(market.bestBid, 1);
-  const ask = amount(market.bestAsk, 1);
-  if (bid == null || ask == null || ask <= bid) return null;
-  const mid = (bid + ask) / 2;
-  return mid > 0 ? basisPoints((ask - bid) / mid) : null;
-}
-
 function compareMarkets(a: EndingCandidate, b: EndingCandidate, sort: EndingSort) {
   const time = a.endMs - b.endMs;
   const liquidity = b.liquidity - a.liquidity;
@@ -137,9 +113,11 @@ export async function scanEnding(options: EndingOptions = {}, deps: EndingDeps =
     if (endMs > horizon) { skippedOutsideHorizonCount++; continue; }
     const liquidity = amount(market.liquidityNum) ?? amount(market.liquidity);
     if (liquidity == null || liquidity < minLiquidity) { skippedLowLiquidityCount++; continue; }
-    const prices = outcomePrices(market);
-    if (!prices) continue;
-    const contestedPrice = prices.yesPrice ?? prices.leadingPrice;
+    const outcomes = outcomePrices(market);
+    if (!outcomes) continue;
+    const { labels, prices, yesPrice, noPrice } = outcomes;
+    const leader = prices.reduce((best, p, i) => p > prices[best] ? i : best, 0);
+    const contestedPrice = yesPrice ?? prices[leader];
     if (contestedPrice < minProb || contestedPrice > maxProb) { skippedUncontestedCount++; continue; }
     const parent = Array.isArray(market.events) ? market.events[0] : null;
     const marketSlug = text(market.slug);
@@ -147,7 +125,8 @@ export async function scanEnding(options: EndingOptions = {}, deps: EndingDeps =
       marketSlug, eventSlug: (isRecord(parent) && text(parent.slug)) || text(market.eventSlug) || null,
       question: text(market.question) || text(market.title) || marketSlug,
       endMs,
-      ...prices, spreadBps: spreadBps(market), liquidity, volume24hr: amount(market.volume24hr),
+      leadingOutcome: labels[leader], leadingPrice: prices[leader], yesPrice, noPrice,
+      spreadBps: spreadBps(market), liquidity, volume24hr: amount(market.volume24hr),
       acceptingOrders: typeof market.acceptingOrders === "boolean" ? market.acceptingOrders : null,
     });
   }

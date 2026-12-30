@@ -17,6 +17,8 @@ const safeString = (label: string) =>
       message: `${label} contains unsupported characters`,
     });
 
+const nonNegativeNumber = z.number().min(0);
+
 const addressOrUsername = safeString("address/username").describe(
   "0x proxy wallet address or a leaderboard username",
 );
@@ -186,6 +188,23 @@ export const PM_TOOLS: PmTool[] = [
         throw new ToolArgumentError("minProb cannot exceed maxProb");
       return scanArgv("ending", a, ["hours", "minLiquidity", "minProb", "maxProb", "sort", "limit"]);
     },
+  },
+  {
+    name: "pm_movers",
+    description:
+      "Rank active markets by absolute price change of the first outcome. Includes signed percentage points, previous and current prices, spread, liquidity and 24h volume.",
+    schema: {
+      window: z.enum(["1h", "1d", "1w", "1m"]).optional().describe("Change window (default 1d)"),
+      minLiquidity: nonNegativeNumber.optional().describe("Minimum liquidity in USD (default 5000)"),
+      minVolume: nonNegativeNumber.optional().describe("Minimum 24h volume in USD (default 1000)"),
+      minChangePct: nonNegativeNumber.max(100).optional().describe("Minimum absolute move in percentage points (default 5)"),
+      direction: z.enum(["all", "up", "down"]).optional().describe("First outcome direction (default all)"),
+      excludeSettled: z.boolean().optional().describe("Exclude first outcome prices at or below 1% or at or above 99%"),
+      limit: z.number().int().min(0).max(500).optional().describe("Rows (default 20, 0 for summary only)"),
+    },
+    buildArgv: (a) => scanArgv("movers", a, [
+      "window", "minLiquidity", "minVolume", "minChangePct", "direction", "excludeSettled", "limit",
+    ]),
   },
   {
     name: "pm_book",

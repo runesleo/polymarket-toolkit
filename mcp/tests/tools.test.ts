@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { parseArbArgs } from "../../src/cli/commands/arb.ts";
 import { parseBookArgs } from "../../src/cli/commands/book.ts";
+import { parseMoversArgs } from "../../src/cli/commands/movers.ts";
 import { parseEndingArgs } from "../../src/cli/commands/ending.ts";
 import { parseEventArgs } from "../../src/cli/commands/event.ts";
 import { parseRewardArgs } from "../../src/cli/commands/rewards.ts";
@@ -82,6 +83,7 @@ describe("tool argv building", () => {
       "rewards",
       "event",
       "arb",
+      "movers",
       "ending",
       "book",
       "updown",
@@ -110,6 +112,9 @@ describe("scanner SDK validation", () => {
       const result = await client.callTool({ name: "pm_arb", arguments: { min_edge_bps: 50 } });
       assert.equal(result.isError, true);
       assert.match(JSON.stringify(result.content), /Input validation error.*min_edge_bps/);
+      const movers = await client.callTool({ name: "pm_movers", arguments: { min_volume: 10 } });
+      assert.equal(movers.isError, true);
+      assert.match(JSON.stringify(movers.content), /Input validation error.*min_volume/);
       const ending = await client.callTool({ name: "pm_ending", arguments: { min_prob: 0.1 } });
       assert.equal(ending.isError, true);
       assert.match(JSON.stringify(ending.content), /Input validation error.*min_prob/);
@@ -145,6 +150,35 @@ describe("pm_arb", () => {
         assert.equal((await handleToolCall(tool, args)).isError, true);
       }
     }
+  });
+});
+
+describe("pm_movers", () => {
+  const tool = byName.pm_movers;
+  const schema = z.object(tool.schema).strict();
+  const argv = (args: Record<string, unknown>) => tool.buildArgv(schema.parse(args));
+
+  it("emits only supplied filters and round-trips through the CLI", () => {
+    assert.deepEqual(argv({}), ["movers", "--json"]);
+    assert.deepEqual(argv({ excludeSettled: false, limit: 0 }), ["movers", "--limit", "0", "--json"]);
+    const args = { window: "1h", minLiquidity: 0, minVolume: 1e-7, minChangePct: 100,
+      direction: "down", excludeSettled: true, limit: 500 };
+    assert.deepEqual(argv(args), ["movers", "--window", "1h", "--min-liquidity", "0", "--min-volume", "0.0000001",
+      "--min-change-pct", "100", "--direction", "down", "--exclude-settled", "--limit", "500", "--json"]);
+    assert.deepEqual(parseMoversArgs(argv(args).slice(1)), { ...args, json: true });
+  });
+
+  it("round-trips zero filters and false through the movers CLI parser", () => {
+    const args = { minLiquidity: 0, minVolume: 0, minChangePct: 0, limit: 0, excludeSettled: false };
+    assert.deepEqual(parseMoversArgs(argv(args).slice(1)), { ...args, window: "1d", direction: "all", json: true });
+  });
+
+  it("rejects unknown keys, invalid ranges and wrong types", () => {
+    for (const args of [
+      { window: "1y" }, { direction: "flat" }, { minLiquidity: -1 }, { minVolume: Infinity },
+      { minVolume: -1 }, { minChangePct: -1 }, { minChangePct: 100.01 }, { minChangePct: "5" },
+      { excludeSettled: 1 }, { limit: -1 }, { limit: 501 }, { limit: 0.5 }, { slug: "extra" },
+    ]) assert.throws(() => argv(args));
   });
 });
 
