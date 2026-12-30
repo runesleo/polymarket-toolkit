@@ -10,6 +10,7 @@ import { runMix } from "./commands/mix.ts";
 import { runPnlCheck } from "./commands/pnl-check.ts";
 import { runProfile } from "./commands/profile.ts";
 import { runRedeem } from "./commands/redeem.ts";
+import { runRewards } from "./commands/rewards.ts";
 import { runScan } from "./commands/scan.ts";
 import { runUpdown } from "./commands/updown.ts";
 import { runV2Check } from "./commands/v2-check.ts";
@@ -50,6 +51,9 @@ async function main(): Promise<void> {
       break;
     case "cashflow":
       await runCashflow(rest);
+      break;
+    case "rewards":
+      await runRewards(rest);
       break;
     case "scan":
       await runScan(rest);
