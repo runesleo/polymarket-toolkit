@@ -2,15 +2,14 @@
 
 ## Disclosure
 
-- **Referral link** below may earn the author signup rewards (Polymarket affiliate program).
 - **Builder code** below is the author's public Polymarket builder ID. When **you** submit CLOB orders through a future executor (or your own fork), orders may include this code for volume attribution. The author may earn builder program rewards. This read-only toolkit does **not** place orders by itself.
 - Opt out anytime (see below). No hidden fees in read-only CLI/skills.
 
 ## 1. Referral link (signup)
 
-```
-https://polymarket.com/?r=githuball&via=runes-leo&utm_source=github&utm_content=polymarket-toolkit
-```
+This affiliate link is optional. If you sign up through it, the author may earn a referral reward at no extra cost to you.
+
+<https://polymarket.com/?r=githuball&via=runes-leo&utm_source=github&utm_content=polymarket-toolkit>
 
 ## 2. Builder code (order routing)
 

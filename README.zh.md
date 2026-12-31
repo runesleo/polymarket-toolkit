@@ -156,7 +156,7 @@ npx tsx examples/15-redeem-watchdog.ts 0x63ce342161250d705dc0b16df89036c8e5f9ba9
 
 完整 release notes：[README.md](./README.md#release-notes)
 
-还没 [Polymarket](https://polymarket.com/?r=githuball&via=runes-leo&utm_source=github&utm_content=polymarket-toolkit) 账号？上方链接注册（作者 affiliate 链接，无额外费用）。
+还没有 Polymarket 账号？可通过[推广链接注册](https://polymarket.com/?r=githuball&via=runes-leo&utm_source=github&utm_content=polymarket-toolkit)。作者可能获得返佣，你无需支付额外费用。
 
 想自建下单 bot？可以直接从 [`executor/`](./executor) 子包起步（[docs/executor.md](./docs/executor.md)）：CLOB V2 限价单、默认 dry-run（`EXECUTOR_LIVE=1` 才真发单）、单笔名义额上限 `EXECUTOR_MAX_USD`（默认 $10）。经它发出的订单默认带作者 builder code，可 env 覆盖为你自己的、也可一键关闭 — 见 [`src/builder.ts`](./src/builder.ts) · [builder 归因说明](./docs/builder-attribution.md)。
 
@@ -229,10 +229,10 @@ CLI、MCP server 和 skills 都在你自己的电脑上运行，只读取公开�
 
 *Leo ([@runes_leo](https://x.com/runes_leo)) — AI × Crypto 独立 builder。在 [Polymarket](https://polymarket.com/?r=githuball&via=runes-leo&utm_source=github&utm_content=polymarket-toolkit) 交易，用 Claude Code 与 Codex 做数据与交易系统。*
 
+*通过 Polymarket 推广链接注册，作者可能获得返佣。是否使用这些链接不影响 MIT 工具箱的功能。*
+
 *[leolabs.me](https://leolabs.me) — 写作 · 社群 · 开源工具 · 独立项目 · 全平台。*
 
 *[X 订阅](https://x.com/runes_leo/creator-subscriptions/subscribe) — 付费内容每周更新，或请我喝杯咖啡 😁*
 
 *Learn in public, Build in public.*
-
-*Affiliate：上文 Polymarket 注册链可能产生 referral 奖励；与本 MIT 工具箱功能无关。*
