@@ -41,6 +41,7 @@ function cliValue(value: unknown) {
 
 function scanArgv(command: string, args: Record<string, unknown>, keys: string[]) {
   const argv = [command];
+  if (args.query !== undefined) argv.push(String(args.query));
   if (args.slug !== undefined) argv.push(String(args.slug));
   for (const key of keys) {
     const value = args[key];
@@ -187,6 +188,24 @@ export const PM_TOOLS: PmTool[] = [
       if (Number(a.minProb ?? 0.05) > Number(a.maxProb ?? 0.95))
         throw new ToolArgumentError("minProb cannot exceed maxProb");
       return scanArgv("ending", a, ["hours", "minLiquidity", "minProb", "maxProb", "sort", "limit"]);
+    },
+  },
+  {
+    name: "pm_search",
+    description:
+      "Find Polymarket events by keyword. Returns event slugs for pm_event, market slugs for pm_book and leading outcome prices.",
+    schema: {
+      query: z.string().regex(/^[^\u0000-\u001F\u007F-\u009F]*$/).trim().min(1).max(200).regex(/^(?!-)/).describe("Search keywords, including spaces"),
+      status: z.enum(["active", "resolved", "all"]).optional().describe("Event status (default active, all omits the filter)"),
+      limit: z.number().int().min(1).max(50).optional().describe("Events per page (default 10)"),
+      page: z.number().int().min(1).optional().describe("Page number starting at 1 (default 1)"),
+      sort: z.enum(["relevance", "volume", "liquidity", "ending"]).optional().describe("Relevance by default, other sorts apply to this page only"),
+      markets: z.number().int().min(1).max(50).optional().describe("Leading outcomes per event (default 3)"),
+    },
+    buildArgv: (a) => {
+      if (!Number.isSafeInteger(Number(a.page ?? 1) * Number(a.limit ?? 10)))
+        throw new ToolArgumentError("page is too large for this limit");
+      return scanArgv("search", a, ["status", "limit", "page", "sort", "markets"]);
     },
   },
   {

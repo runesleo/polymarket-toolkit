@@ -10,7 +10,7 @@
   "ai_info_url": "https://raw.githubusercontent.com/runesleo/polymarket-toolkit/main/ai-info.json",
   "llms_url": "https://raw.githubusercontent.com/runesleo/polymarket-toolkit/main/llms.txt",
   "category": "Read-only Polymarket research toolkit and MCP server",
-  "one_sentence_description": "Polymarket Toolkit provides a key-free research CLI, three agent skills, a TypeScript helper library, and a 18-tool read-only MCP server for inspecting public Polymarket data without exposing order placement to AI chat tools.",
+  "one_sentence_description": "Polymarket Toolkit provides a key-free research CLI, three agent skills, a TypeScript helper library, and a 19-tool read-only MCP server for inspecting public Polymarket data without exposing order placement to AI chat tools.",
   "maintainer": {
     "name": "Leo",
     "handle": "@runes_leo",
@@ -20,6 +20,7 @@
   },
   "best_for": [
     "Giving an AI agent read-only Polymarket wallet, market, leaderboard, Brier-score, execution-style, and markout tools through MCP.",
+    "Finding event and market slugs by keyword with pm search from a source checkout.",
     "Ranking live market movers by the first outcome’s absolute price change with pm movers from a source checkout.",
     "Finding contested markets closing soon by time, liquidity and outcome probability with pm ending from a source checkout.",
     "Scanning NegRisk events and binary markets for gross implied-price deviations from $1 with pm arb from a source checkout.",
@@ -56,6 +57,7 @@
         "pm_event",
         "pm_arb",
         "pm_ending",
+        "pm_search",
         "pm_movers",
         "pm_book",
         "pm_updown",

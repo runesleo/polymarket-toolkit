@@ -30,6 +30,8 @@ export function usage(): void {
 Usage:
   pm profile <address|username> [--json]   Address snapshot (PnL, positions, Brier)
   pm activity <address> [--type TRADE]     Activity pagination + cap warnings
+  pm search <query...> [--status active|resolved|all] [--limit N] [--page N]
+    [--sort relevance|volume|liquidity|ending] [--markets N] [--json]   Find event and market slugs
   pm scan [--limit N] [--min-volume N]     Market scanner (24h volume · spread)
   pm event [event-slug] [--json]           YES ladder or multi-outcome event scan
     Scan only: [--limit N] [--min-volume N] [--neg-risk-only] [--sort volume|overround|outcomes]

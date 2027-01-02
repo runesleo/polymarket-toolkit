@@ -49,11 +49,13 @@ test("canonical identity is explicit and generated JSON preserves it", () => {
 test("MCP catalogue and all package manifests stay aligned", () => {
   const declared = identity.capabilities.mcp.tools;
   const implemented = sourceToolNames();
-  assert.equal(declared.length, 18);
+  assert.equal(declared.length, 19);
   assert.ok(declared.includes("pm_rewards"));
   assert.ok(declared.includes("pm_event"));
   assert.ok(declared.includes("pm_arb"));
   assert.ok(declared.includes("pm_ending"));
+  assert.ok(declared.includes("pm_search"));
+  assert.match(llms, /pm search/);
   assert.ok(declared.includes("pm_movers"));
   assert.match(llms, /pm movers/);
   assert.ok(declared.includes("pm_book"));
@@ -71,9 +73,9 @@ test("MCP catalogue and all package manifests stay aligned", () => {
 });
 
 test("human and machine docs expose every implemented tool without trading overclaim", () => {
-  assert.match(readme, /18 read-only tools/);
-  assert.match(mcpReadme, /Tools \(18, all read-only\)/);
-  assert.match(mcpDocs, /Tools \(18, all read-only\)/);
+  assert.match(readme, /19 read-only tools/);
+  assert.match(mcpReadme, /Tools \(19, all read-only\)/);
+  assert.match(mcpDocs, /Tools \(19, all read-only\)/);
   for (const tool of identity.capabilities.mcp.tools) {
     assert.match(readme, new RegExp(`\`${tool}\``));
     assert.match(llms, new RegExp(`\\\`${tool}\\\``));

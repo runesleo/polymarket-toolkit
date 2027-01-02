@@ -1,3 +1,4 @@
+import { runSearch } from "./commands/search.ts";
 import { runArb } from "./commands/arb.ts";
 import { runEnding } from "./commands/ending.ts";
 import { runMovers } from "./commands/movers.ts";
@@ -41,6 +42,9 @@ async function main(): Promise<void> {
       break;
     case "brier":
       await runBrier(rest);
+      break;
+    case "search":
+      await runSearch(rest);
       break;
     case "markets":
       await runMarkets(rest);
