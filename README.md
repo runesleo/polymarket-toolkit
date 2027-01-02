@@ -263,7 +263,7 @@ Skill details: [`skills/*/SKILL.md`](./skills/) · long-form docs in sections be
 
 The core (`src/`, CLI, skills) never holds keys or sends transactions. Order execution lives only in the opt-in [`executor/`](./executor) sub-package, which signs with **your** env-provided key, defaults to dry-run, and is never imported by the core. For normal redemption, use the official Polymarket app.
 
-New to [Polymarket](https://polymarket.com/?r=githuball&via=runes-leo&utm_source=github&utm_content=polymarket-toolkit)? Sign up via the link above (**affiliate disclosure:** the author may earn referral rewards; no extra cost to you).
+New to Polymarket? [Create an account](https://polymarket.com/?r=githuball&via=runes-leo&utm_source=github&utm_content=polymarket-toolkit) (affiliate link). The author may earn a referral reward at no extra cost to you.
 
 Building your own order executor? Start from the opt-in [`executor/`](./executor) sub-package ([docs/executor.md](./docs/executor.md)) — CLOB V2 limit orders with dry-run default, notional cap, and default builder attribution via [`src/builder.ts`](./src/builder.ts) (override / opt-out via env). See [builder attribution](./docs/builder-attribution.md) for the disclosure and FAQ. Read-only CLI/skills still do not send orders.
 
@@ -413,7 +413,7 @@ Just paste the content of `skills/polymarket-profile/SKILL.md` into your convers
 - Internet access to Polymarket APIs (some endpoints may need a proxy in certain regions)
 - That's it. No API keys, no database, no dependencies.
 
-New to Polymarket? [Create an account here](https://polymarket.com/?r=githuball&via=runes-leo&utm_source=github&utm_content=polymarket-toolkit).
+New to Polymarket? [Create an account](https://polymarket.com/?r=githuball&via=runes-leo&utm_source=github&utm_content=polymarket-toolkit) (affiliate link). The author may earn a referral reward at no extra cost to you.
 
 ### Supported input
 
@@ -496,7 +496,7 @@ cp -R skills/polymarket-brier ~/.openclaw/skills/
 
 After installation: "What's the Brier Score for 0x63ce..." or "How accurate is Theo4's predictions?"
 
-New to Polymarket? [Create an account here](https://polymarket.com/?r=githuball&via=runes-leo&utm_source=github&utm_content=polymarket-toolkit).
+New to Polymarket? [Create an account](https://polymarket.com/?r=githuball&via=runes-leo&utm_source=github&utm_content=polymarket-toolkit) (affiliate link). The author may earn a referral reward at no extra cost to you.
 
 ---
 
@@ -568,7 +568,7 @@ Output is JSONL with one record per address. See `skills/polymarket-pnl/SKILL.md
 - **`polymarket-profile`** — curl-only, qualitative profile (win rate, positions, categories). Best for "who is this address?"
 - **`polymarket-pnl`** — Python + audit-grade cashflow reconstruction. Best for "what is their real PnL?" — writing research, benchmarking a model, or building a dataset.
 
-New to Polymarket? [Create an account here](https://polymarket.com/?r=githuball&via=runes-leo&utm_source=github&utm_content=polymarket-toolkit).
+New to Polymarket? [Create an account](https://polymarket.com/?r=githuball&via=runes-leo&utm_source=github&utm_content=polymarket-toolkit) (affiliate link). The author may earn a referral reward at no extra cost to you.
 
 ---
 
@@ -659,10 +659,10 @@ Full map: **[runesleo](https://github.com/runesleo/runesleo)** — all open-sour
 
 *Leo ([@runes_leo](https://x.com/runes_leo)) — AI × Crypto independent builder. Trading on [Polymarket](https://polymarket.com/?r=githuball&via=runes-leo&utm_source=github&utm_content=polymarket-toolkit), building data and trading systems with Claude Code and Codex.*
 
+*The author may earn a reward if you sign up through a Polymarket affiliate link. Using these links is optional and does not affect the MIT toolkit.*
+
 *[leolabs.me](https://leolabs.me) — writing · community · open-source tools · indie projects · all platforms.*
 
 *[X Subscription](https://x.com/runes_leo/creator-subscriptions/subscribe) — paid content weekly, or just buy me a coffee 😁*
 
 *Learn in public, Build in public.*
-
-*Affiliate disclosure: Polymarket signup links in this repo may earn referral rewards; unrelated to MIT toolkit functionality.*
